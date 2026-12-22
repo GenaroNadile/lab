@@ -10,6 +10,7 @@ import {
 import App from "./App";
 import { PlateFileSelection } from "./components/PlateFiles";
 import ELISACalculations from "./Screens/ELISA/Calculations";
+import MTTCalculations from "./Screens/MTT/Calculations";
 import ProteinAssayCalculations from "./Screens/ProteinAssay/Calculations";
 import ProteinAssayFileSelection from "./Screens/ProteinAssay/FileSelection";
 import { styles, type TabColor } from "./Layout.styles";
@@ -18,6 +19,7 @@ import { styles, type TabColor } from "./Layout.styles";
 const EXPERIMENTS: { path: string; label: string; color: TabColor }[] = [
   { path: "/ELISA", label: "ELISA 96", color: "blue" },
   { path: "/ProteinAssay", label: "Colorimétricos", color: "red" },
+  { path: "/MTT", label: "MTT", color: "green" },
 ];
 
 const tabClass = (color: TabColor, isActive: boolean) =>
@@ -83,10 +85,13 @@ const router = createHashRouter([
     children: [
       { path: "/", element: <App /> },
       { path: "/ELISA/calculations", element: <ELISACalculations /> },
+      // key: without it, React would keep one experiment's file when switching
+      // to another, as both use the same component
       {
         path: "/ELISA/files",
         element: (
           <PlateFileSelection
+            key="/ELISA"
             name="ELISA"
             calculationsPath="/ELISA/calculations"
             title="Tabla"
@@ -95,6 +100,19 @@ const router = createHashRouter([
       },
       { path: "/ProteinAssay/calculations", element: <ProteinAssayCalculations /> },
       { path: "/ProteinAssay/files", element: <ProteinAssayFileSelection /> },
+      { path: "/MTT/calculations", element: <MTTCalculations /> },
+      {
+        path: "/MTT/files",
+        element: (
+          <PlateFileSelection
+            key="/MTT"
+            name="MTT"
+            calculationsPath="/MTT/calculations"
+            title="Absorbancia a 570 nm"
+            withReference
+          />
+        ),
+      },
     ],
   },
 ]);

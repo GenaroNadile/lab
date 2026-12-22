@@ -21,3 +21,14 @@ export const withWell = (plate: Plate, { row, col }: Well, input: string): Plate
           c !== col ? value : input === "" ? null : Number(input),
         ),
   );
+
+/** plate − reference, well by well: null where either one has no value */
+export const subtractPlate = (plate: Plate, reference: Plate): Plate =>
+  plate.map((values, r) =>
+    values.map((value, c) => {
+      const other = reference[r][c];
+      if (value === null || other === null) return null;
+      // toFixed + parseFloat removes float noise like 0.30000000000000004
+      return parseFloat((value - other).toFixed(6));
+    }),
+  );

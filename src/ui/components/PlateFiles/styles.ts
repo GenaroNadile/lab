@@ -86,6 +86,8 @@ export const styles = {
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tab-focus",
   ].join(" "),
 
+  hint: "text-sm text-heading/70",
+
   error: "text-sm text-red-600 dark:text-red-400",
 
   /** File name, sheet and size */

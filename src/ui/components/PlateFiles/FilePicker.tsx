@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent } from "react";
 import { PlateFormatError } from "./parsing/customTable";
+import type { PlateRead } from "./parsing/findPlates";
 import { readPlateFile, type PlateFile } from "./readPlateFile";
 import { styles } from "./styles";
 
@@ -10,11 +11,22 @@ type Props = {
   /** Index into data.reads of the plate in use */
   selected: number;
   onSelect: (index: number) => void;
+  /** A second plate of the file, subtracted from the first; no field when
+   *  left out */
+  reference?: {
+    /** Index into data.reads, or null for none */
+    selected: number | null;
+    onSelect: (index: number | null) => void;
+  };
   /** Blocks picking a file, e.g. until a reader model is selected */
   disabled?: boolean;
   /** The selected reader's id: decides how the file is read */
   reader: string;
 };
+
+/** A plate's name in the lists */
+const readName = ({ label, derived }: PlateRead) =>
+  derived ? `${label} (calculado)` : label;
 
 /** One file slot: a button to pick a reader's export and, when the file has
  *  several plates (reads, wavelengths, time points…), a list to pick one */
@@ -24,6 +36,7 @@ export const FilePicker = ({
   onLoad,
   selected,
   onSelect,
+  reference,
   disabled = false,
   reader,
 }: Props) => {
@@ -96,11 +109,40 @@ export const FilePicker = ({
           >
             {data.reads.map((read, i) => (
               <option key={i} value={i}>
-                {read.derived ? `${read.label} (calculado)` : read.label}
+                {readName(read)}
               </option>
             ))}
           </select>
         </label>
+      )}
+
+      {data && reference && data.reads.length > 1 && (
+        <label className={styles.readField}>
+          <span>Restar referencia (opcional)</span>
+          <select
+            className={styles.readSelect}
+            value={reference.selected ?? ""}
+            onChange={(e) =>
+              reference.onSelect(e.target.value === "" ? null : Number(e.target.value))
+            }
+          >
+            <option value="">Ninguna</option>
+            {data.reads.map(
+              (read, i) =>
+                // Subtracting a plate from itself would leave only zeros
+                i !== selected && (
+                  <option key={i} value={i}>
+                    {readName(read)}
+                  </option>
+                ),
+            )}
+          </select>
+        </label>
+      )}
+      {data && reference && data.reads.length === 1 && (
+        <p className={styles.hint}>
+          El archivo tiene una sola lectura: no hay una referencia para restar.
+        </p>
       )}
 
       {error && <p className={styles.error}>{error}</p>}

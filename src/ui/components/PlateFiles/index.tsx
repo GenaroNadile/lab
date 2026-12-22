@@ -17,6 +17,8 @@ type Props = {
   missing?: string;
   /** Heading of the file slot: what the file should hold */
   title: string;
+  /** Lets the user subtract a second reading of the same file, e.g. 630 nm */
+  withReference?: boolean;
   /** The experiment's own fields, above the reader */
   children?: ReactNode;
 };
@@ -28,6 +30,7 @@ export const PlateFileSelection = ({
   calculationsPath,
   missing,
   title,
+  withReference = false,
   children,
 }: Props) => {
   // Reader model the file comes from ("" = none picked yet)
@@ -55,9 +58,25 @@ export const PlateFileSelection = ({
           title={title}
           data={slot?.file ?? null}
           // A new file starts on its first plate: the raw read, when it can tell
-          onLoad={(file) => setSlot({ file, read: 0 })}
+          onLoad={(file) => setSlot({ file, read: 0, reference: null })}
           selected={slot?.read ?? 0}
-          onSelect={(read) => slot && setSlot({ ...slot, read })}
+          onSelect={(read) =>
+            slot &&
+            setSlot({
+              ...slot,
+              read,
+              // The reading in use can't also be its own reference
+              reference: slot.reference === read ? null : slot.reference,
+            })
+          }
+          reference={
+            withReference
+              ? {
+                  selected: slot?.reference ?? null,
+                  onSelect: (reference) => slot && setSlot({ ...slot, reference }),
+                }
+              : undefined
+          }
           disabled={!reader}
           reader={reader}
         />
