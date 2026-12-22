@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import {
   CrosshairChart,
   type ChartSeries,
-} from "../../../components/CrosshairChart";
+} from "../CrosshairChart";
 import {
   FIT_MODELS,
   fitCalibration,
@@ -11,12 +11,14 @@ import {
   usableReadings,
   type FitModel,
 } from "./calibration";
-import { formatNumber, wellName } from "./constants";
+import { formatNumber, wellName, withUnit } from "./constants";
 import { CurveCalculator } from "./CurveCalculator";
 import { standardCurvePoints, standardReadings } from "./curvePoints";
-import { styles } from "./ELISA.styles";
+import { styles } from "./PlateAnalysis.styles";
 import { SampleConcentrations } from "./SampleConcentrations";
-import type { Plate, Standard, Well } from "./types";
+import type { CurveOptions, Plate, SampleInputs, Standard, Well } from "./types";
+
+const DEFAULT_FIT_MODELS: FitModel[] = ["linear", "loglog", "4pl"];
 
 type Props = {
   standards: Standard[];
@@ -27,7 +29,7 @@ type Props = {
   isSample: (well: Well) => boolean;
   /** A standard's concentration input changed: raw text, "" when cleared */
   onConcentrationChange: (well: Well, input: string) => void;
-};
+} & CurveOptions;
 
 /** The standards and their concentrations, the calibration curve fitted to
  *  them, and the samples' concentrations interpolated from it */
@@ -37,8 +39,21 @@ export const StandardCurve = ({
   blanksAverage,
   isSample,
   onConcentrationChange,
+  fitModels = DEFAULT_FIT_MODELS,
+  units = [],
+  withDilution = false,
+  withPerGram = false,
 }: Props) => {
-  const [model, setModel] = useState<FitModel>("linear");
+  const [model, setModel] = useState<FitModel>(fitModels[0]);
+  /** The unit the standards are typed in: a label, nothing is converted */
+  const [unit, setUnit] = useState<string | undefined>(units[0]);
+  /** Kept here and not next to the samples, which unmount whenever there is
+   *  no fit */
+  const [sampleInputs, setSampleInputs] = useState<SampleInputs>({
+    dilution: "1",
+    volume: "",
+    mass: "",
+  });
   /** Log concentration axis, chosen by the user for 4PL only: a straight
    *  line only looks straight on the axes it was fitted on */
   const [logX4pl, setLogX4pl] = useState(true);
@@ -132,6 +147,22 @@ export const StandardCurve = ({
         <h3>Marcá pocillos como estándar con clic derecho</h3>
       ) : (
         <>
+          {units.length > 1 && (
+            <label className={styles.chartOption}>
+              Unidad de los estándares
+              <select
+                className={styles.fitSelect}
+                value={unit}
+                onChange={(e) => setUnit(e.target.value)}
+              >
+                {units.map((u) => (
+                  <option key={u} value={u}>
+                    {u}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
           <table className={styles.summaryTable}>
             <thead>
               <tr>
@@ -139,7 +170,7 @@ export const StandardCurve = ({
                   Pocillo
                 </th>
                 <th scope="col" className={styles.summaryHeader}>
-                  Concentración
+                  {withUnit("Concentración", unit)}
                 </th>
                 <th scope="col" className={styles.summaryHeader}>
                   Valor − blancos
@@ -183,7 +214,7 @@ export const StandardCurve = ({
                 value={model}
                 onChange={(e) => setModel(e.target.value as FitModel)}
               >
-                {FIT_MODELS.map(({ value, label }) => (
+                {FIT_MODELS.filter((m) => fitModels.includes(m.value)).map(({ value, label }) => (
                   <option key={value} value={value}>
                     {label}
                   </option>
@@ -215,7 +246,7 @@ export const StandardCurve = ({
                   checked={showCurve}
                   onChange={(e) => setShowCurve(e.target.checked)}
                 />
-                Mostrar {model === "4pl" ? "curva" : "recta"}
+                Mostrar {model === "4pl" || model === "quadratic" ? "curva" : "recta"}
               </label>
             )}
           </div>
@@ -228,7 +259,7 @@ export const StandardCurve = ({
 
           {plotted.length >= 2 ? (
             <CrosshairChart
-              xLabel="Concentración"
+              xLabel={withUnit("Concentración", unit)}
               yLabel="Absorbancia − blancos"
               logX={logX}
               logY={logY}
@@ -270,14 +301,24 @@ export const StandardCurve = ({
                   </tr>
                 </tbody>
               </table>
+              {fit.warning && (
+                <p role="alert" className={styles.fitWarning}>
+                  {fit.warning}
+                </p>
+              )}
               <SampleConcentrations
                 plate={plate}
                 isSample={isSample}
                 blanksAverage={blanksAverage}
                 fit={fit}
                 range={range}
+                unit={unit}
+                inputs={sampleInputs}
+                onInputsChange={setSampleInputs}
+                withDilution={withDilution}
+                withPerGram={withPerGram}
               />
-              <CurveCalculator fit={fit} range={range} />
+              <CurveCalculator fit={fit} range={range} unit={unit} />
             </>
           ) : (
             plotted.length >= 2 && (

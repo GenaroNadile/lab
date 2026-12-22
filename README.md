@@ -28,8 +28,8 @@ Analyzes a 96-well ELISA plate (rows A–H, columns 1–12): it reads the plate 
   - BMG Labtech (Control + MARS)
   - Revvity, formerly PerkinElmer (EnVision Workstation / Kaleido)
 - To enter the data without a reader export, choose **Custom table**: a table typed by hand with the column numbers 1–12 in `B1:M1`, the row letters A–H in `A2:A9` and the values in `B2:M9`.
-- Load two files (*Tabla 1* and *Tabla 2*). Accepted formats: `.csv`, `.txt`, `.xlsx`, `.xls`, `.ods` and `.xml`. When a file holds more than one plate, choose the one to use. A preview of each plate is shown below its file.
-- **Calcular** opens the calculations with both plates loaded. **ELISA con tablas vacias** opens them with empty plates, to type the values in by hand.
+- Load the file with the plate. Accepted formats: `.csv`, `.txt`, `.xlsx`, `.xls`, `.ods` and `.xml`. When a file holds more than one plate, choose the one to use. A preview of the plate is shown below the file.
+- **Calcular** opens the calculations with the plate loaded. **ELISA con tabla vacía** opens them with an empty plate, to type the values in by hand.
 
 ##### 2. Calculations
 
@@ -43,7 +43,31 @@ Analyzes a 96-well ELISA plate (rows A–H, columns 1–12): it reads the plate 
   The chart shows the mean of each standard with its error bars and the fitted curve. It also shows the equation, its parameters and R².
 - **Calculator**: converts an absorbance (minus the blanks) to a concentration, and a concentration to an absorbance, using the fitted curve.
 - **Sample concentrations**: the concentration of every well that is not a blank or a standard, read from the curve. Values outside the range of the standards are flagged.
-- **Second plate**: shown with the blanks average subtracted from each well.
+
+#### Colorimétricos
+
+Colorimetric assays that read the samples off a curve of known standards. All of them share the same screens.
+
+| Assay | Measures | Usual standard | Wavelength | Suggested fit |
+|---|---|---|---|---|
+| Bradford | Total protein | BSA | 595 nm | Linear |
+| BCA | Total protein | BSA | 562 nm | Quadratic |
+| Lowry | Total protein | BSA | 750 nm | Quadratic |
+| Griess | Nitrite | Sodium nitrite | 540 nm | Linear |
+| Folin-Ciocalteu | Total phenolics | Gallic acid | 765 nm | Linear |
+| DNS | Reducing sugars | Glucose | 540 nm | Linear |
+| GOD-POD | Glucose | Glucose | 505 nm | Linear |
+| Malachite green | Phosphate | Potassium phosphate | 620–650 nm | Linear |
+| TBARS | Lipid peroxidation (MDA) | MDA | 532 nm | Linear |
+
+- **File selection**: choose the assay, then load the file as in ELISA 96. When the file holds several wavelengths, choose the one for the assay.
+- **Calculations**: the same as ELISA 96 (blanks, calibration curve, calculator and sample concentrations). The assay comes in the URL (`/ProteinAssay/calculations?assay=bca`) and sets the suggested fit, the units and the fields shown:
+  - **Unit**: the one the standards are typed in. It is only a label: changing it converts nothing.
+  - **Quadratic** fit: needs at least 3 concentrations. A warning appears if the parabola turns around within the range of the standards.
+  - **Dilution factor**: one for the whole plate (10 for a 1:10 dilution). It multiplies the sample concentrations; the standards' range and the calculator use the concentration in the well.
+  - **Extract volume and sample mass** (Folin-Ciocalteu only): give the results per gram of sample.
+
+The assays are listed in `src/ui/Screens/ProteinAssay/assays.ts`.
 
 > Always check the results: see the notice on the Inicio page.
 

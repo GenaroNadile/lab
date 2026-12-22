@@ -18,8 +18,11 @@ export const styles = {
   /** Reader dropdown at the top, with its label beside it */
   reader: "mb-4 flex items-center gap-3 text-left",
 
+  /** Same width for every field's label, so the dropdowns line up */
+  selectLabel: "w-44 shrink-0 font-semibold text-heading",
+
   readerSelect: [
-    "min-w-64 cursor-pointer px-3 py-2 rounded-md border border-tab-border",
+    "w-96 cursor-pointer px-3 py-2 rounded-md border border-tab-border",
     "bg-page text-heading",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tab-focus",
   ].join(" "),
@@ -30,15 +33,15 @@ export const styles = {
   /** The Calcular link, styled as a button */
   calculate,
 
-  /** Calcular before both files are loaded: faded, no hover */
+  /** Calcular before a file is loaded: faded, no hover */
   calculateDisabled: twMerge(
     calculate,
     "cursor-not-allowed opacity-50 hover:bg-tab",
   ),
 
-  /** Two columns, one per file: its selector on top, its plate below.
+  /** The file's selector on top, its plate below, full width.
    *  text-left overrides the centered text everything inherits from #root */
-  pickers: "grid grid-cols-2 gap-4 text-left",
+  picker: "flex flex-col gap-4 text-left",
 
   /** Plate extracted from a file (read-only): fills its column, 12 equal columns */
   plate: "w-full table-fixed border-collapse",
@@ -49,7 +52,7 @@ export const styles = {
   /** Top-left cell: sets the width of the row-letter column */
   plateCorner: "w-8",
 
-  /** One well: small text so values fit in half the screen */
+  /** One well: small text so values fit in narrow windows */
   plateWell: "h-9 truncate border border-tab-border px-1 text-center text-xs text-heading",
 
   /** One file slot */

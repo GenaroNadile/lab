@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import type { Plate } from "../../Calculations/types";
+import type { Plate } from "../../PlateTable/plate";
 import { decodeText, parsePlateFile } from "./parsePlateFile";
 
 // Synthetic files that show each shape the parser recognizes, so each one is
@@ -40,7 +40,7 @@ const labeledGrid = (
   ].join("\n");
 
 /** Our own example files, in test-data/ at the project root */
-const testData = resolve(import.meta.dirname, "../../../../../../test-data");
+const testData = resolve(import.meta.dirname, "../../../../../test-data");
 
 describe("decodeText", () => {
   it("reads UTF-8, with or without BOM", () => {

@@ -11,6 +11,14 @@ export type PlateFile = {
   reads: PlateRead[];
 };
 
+/** A file slot: the loaded file and which of its plates is in use */
+export type PlateSlot = { file: PlateFile; read: number } | null;
+
+/** The 8 × 12 plate in use in a slot: shown below the selectors and sent to
+ *  the calculations screen. null until a file is loaded. */
+export const plateOf = (slot: PlateSlot) =>
+  slot?.file.reads[slot.read]?.plate ?? null;
+
 /** Reads a plate reader's export picked by the user, entirely in the renderer.
  *  `reader` is the selected model's id: a custom table has a fixed layout;
  *  any other reader's export is searched for every plate it has. */

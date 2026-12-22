@@ -3,11 +3,13 @@ import { fitFourPL, fourPL, inverseFourPL, type Reading } from "./fourPL";
 /** How the calibration curve is fitted to the standards:
  *  linear: straight line, absorbance vs concentration
  *  loglog: straight line with both on a log scale (common in kit inserts)
+ *  quadratic: second-degree polynomial, a line that bends (common in Bradford)
  *  4pl:    four-parameter logistic, an S-shaped curve */
-export type FitModel = "linear" | "loglog" | "4pl";
+export type FitModel = "linear" | "quadratic" | "loglog" | "4pl";
 
 export const FIT_MODELS: { value: FitModel; label: string }[] = [
   { value: "linear", label: "Lineal" },
+  { value: "quadratic", label: "Cuadrático" },
   { value: "loglog", label: "Log-log" },
   { value: "4pl", label: "4PL (logística de 4 parámetros)" },
 ];
@@ -15,6 +17,7 @@ export const FIT_MODELS: { value: FitModel; label: string }[] = [
 /** Fewest different concentrations each model needs: one per parameter */
 export const MIN_CONCENTRATIONS: Record<FitModel, number> = {
   linear: 2,
+  quadratic: 3,
   loglog: 2,
   "4pl": 4,
 };
@@ -31,6 +34,8 @@ export type CalibrationFit = {
   /** The equation, and its parameters as shown to the user */
   formula: string;
   params: { label: string; value: number }[];
+  /** Something about the curve the user should know before trusting it */
+  warning?: string;
 };
 
 /** Least-squares straight line y = m·x + b, or null when every x is equal */
@@ -51,6 +56,54 @@ const linearRegression = (points: { x: number; y: number }[]) => {
   const b = meanY - m * meanX;
   const sse = points.reduce((acc, p) => acc + (p.y - (m * p.x + b)) ** 2, 0);
   return { m, b, r2: syy > 0 ? 1 - sse / syy : 1 };
+};
+
+/** Least-squares parabola y = a·x² + b·x + c. Needs 3 different x or more.
+ *  Fitted on centered and scaled x with orthogonal polynomials, which keeps
+ *  its precision whatever the concentrations' unit. */
+const quadraticRegression = (points: { x: number; y: number }[]) => {
+  const n = points.length;
+  const sum = (f: (p: { x: number; y: number }) => number) =>
+    points.reduce((acc, p) => acc + f(p), 0);
+
+  const meanX = sum((p) => p.x) / n;
+  const meanY = sum((p) => p.y) / n;
+  const scale = Math.max(...points.map((p) => Math.abs(p.x - meanX)));
+  const u = (x: number) => (x - meanX) / scale;
+
+  // u and q(u) are orthogonal to each other and to 1, so each coefficient
+  // is found on its own
+  const suu = sum((p) => u(p.x) ** 2);
+  const alpha = sum((p) => u(p.x) ** 3) / suu;
+  const beta = suu / n;
+  const q = (x: number) => u(x) ** 2 - alpha * u(x) - beta;
+  const k1 = sum((p) => u(p.x) * p.y) / suu;
+  const k2 = sum((p) => q(p.x) * p.y) / sum((p) => q(p.x) ** 2);
+
+  // Back to powers of x
+  const a = k2 / scale ** 2;
+  const slope = (k1 - k2 * alpha) / scale;
+  const b = slope - 2 * a * meanX;
+  const c = a * meanX ** 2 - slope * meanX + meanY - k2 * beta;
+
+  const sse = sum((p) => (p.y - (a * p.x ** 2 + b * p.x + c)) ** 2);
+  const syy = sum((p) => (p.y - meanY) ** 2);
+  return { a, b, c, r2: syy > 0 ? 1 - sse / syy : 1 };
+};
+
+/** Where a·x² + b·x + c = y, on the side of the parabola that rises
+ *  (direction 1) or falls (-1). null when the parabola never reaches y. */
+const inverseQuadratic = (
+  { a, b, c }: { a: number; b: number; c: number },
+  direction: number,
+  y: number,
+) => {
+  const discriminant = b ** 2 - 4 * a * (c - y);
+  if (discriminant < 0) return null;
+  const root = direction * Math.sqrt(discriminant);
+  // Two forms of the same solution: each one subtracts nearly equal numbers
+  // (or divides by 0 on a straight line) where the other doesn't
+  return b * direction > 0 ? (2 * (y - c)) / (b + root) : (root - b) / (2 * a);
 };
 
 /** A concentration only makes sense when it is finite and not negative */
@@ -90,6 +143,39 @@ export const fitCalibration = (
         { label: "m (pendiente)", value: m },
         { label: "b (ordenada al origen)", value: b },
       ],
+    };
+  }
+
+  if (model === "quadratic") {
+    const curve = quadraticRegression(
+      readings.map((r) => ({ x: r.concentration, y: r.value })),
+    );
+    const { a, b, c, r2 } = curve;
+    const min = Math.min(...concentrations);
+    const max = Math.max(...concentrations);
+    // A parabola gives most absorbances twice. The valid concentration is on
+    // the side that follows the standards: rising or falling from first to last
+    const direction = Math.sign(a * (min + max) + b);
+    if (direction === 0) return null;
+    const vertex = -b / (2 * a);
+    return {
+      model,
+      predict: (x) => a * x ** 2 + b * x + c,
+      inverse: (y) => {
+        const x = inverseQuadratic(curve, direction, y);
+        return x === null ? null : validConcentration(x);
+      },
+      r2,
+      formula: "y = a·x² + b·x + c",
+      params: [
+        { label: "a (curvatura)", value: a },
+        { label: "b (pendiente inicial)", value: b },
+        { label: "c (ordenada al origen)", value: c },
+      ],
+      warning:
+        vertex > min && vertex < max
+          ? "La parábola cambia de sentido dentro del rango de los estándares: cerca de ese punto las concentraciones no son confiables. Revisá los estándares o probá otro ajuste."
+          : undefined,
     };
   }
 

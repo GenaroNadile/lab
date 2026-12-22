@@ -1,12 +1,14 @@
 import { useId, useState } from "react";
 import type { CalibrationFit } from "./calibration";
-import { formatNumber } from "./constants";
-import { styles } from "./ELISA.styles";
+import { formatNumber, withUnit } from "./constants";
+import { styles } from "./PlateAnalysis.styles";
 
 type Props = {
   fit: CalibrationFit;
   /** Lowest and highest standard concentration: the calibrated range */
   range: { min: number; max: number };
+  /** The concentrations' unit, when known */
+  unit?: string;
 };
 
 /** The input's number, or null while it is empty or not a number */
@@ -18,7 +20,7 @@ const parse = (input: string) => {
 
 /** Reads the calibration curve by hand: absorbance − blanks to concentration,
  *  and concentration to absorbance − blanks */
-export const CurveCalculator = ({ fit, range }: Props) => {
+export const CurveCalculator = ({ fit, range, unit }: Props) => {
   const [absorbanceInput, setAbsorbanceInput] = useState("");
   const [concentrationInput, setConcentrationInput] = useState("");
   const absorbanceId = useId();
@@ -49,7 +51,7 @@ export const CurveCalculator = ({ fit, range }: Props) => {
         />
         <span aria-hidden="true">→</span>
         <span>
-          Concentración:{" "}
+          {withUnit("Concentración", unit)}:{" "}
           <output htmlFor={absorbanceId} className={styles.calculatorResult}>
             {absorbance === null
               ? "—"
@@ -71,7 +73,7 @@ export const CurveCalculator = ({ fit, range }: Props) => {
       </div>
 
       <div className={styles.calculatorRow}>
-        <label htmlFor={concentrationId}>Concentración</label>
+        <label htmlFor={concentrationId}>{withUnit("Concentración", unit)}</label>
         <input
           id={concentrationId}
           type="number"

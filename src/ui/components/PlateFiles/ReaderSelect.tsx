@@ -10,7 +10,7 @@ type Props = {
 /** Dropdown with the microplate reader models, grouped by manufacturer */
 export const ReaderSelect = ({ value, onChange }: Props) => (
   <label className={styles.reader}>
-    <span className={styles.title}>Lector de microplacas</span>
+    <span className={styles.selectLabel}>Lector de microplacas</span>
     <select
       className={styles.readerSelect}
       value={value}

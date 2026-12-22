@@ -14,10 +14,36 @@ const tab = [
   "focus-visible:before:outline-offset-2 focus-visible:before:outline-tab-focus",
 ].join(" ");
 
+/** Each tab's color: replaces the app's tab colors (see index.css) inside the
+ *  element that has it, which is the tab itself and, while open, its page */
+const tabColors = {
+  yellow: [
+    "[--color-tab:#fff0b3] [--color-tab-hover:#ffe48a] [--color-tab-border:#f2c94c]",
+    "[--color-tab-text:#5c4300] [--color-tab-focus:#d9a400]",
+  ].join(" "),
+  /** Same as index.css. Written out because the tab sits inside the nav,
+   *  which takes the open tab's color */
+  blue: [
+    "[--color-tab:#bbdefb] [--color-tab-hover:#a7d3f8] [--color-tab-border:#90caf9]",
+    "[--color-tab-text:#0d3c61] [--color-tab-focus:#42a5f5]",
+  ].join(" "),
+  red: [
+    "[--color-tab:#ffcdd2] [--color-tab-hover:#f9b4bb] [--color-tab-border:#ef9a9a]",
+    "[--color-tab-text:#6d1217] [--color-tab-focus:#e55353]",
+  ].join(" "),
+};
+
+export type TabColor = keyof typeof tabColors;
+
 export const styles = {
   nav: "flex justify-start self-stretch px-4 pt-3 border-b border-tab-border",
 
   tabList: "flex",
+
+  /** The open tab's page. accent: its checkboxes take the tab's color too */
+  page: "accent-tab-focus",
+
+  tabColors,
 
   tab,
 

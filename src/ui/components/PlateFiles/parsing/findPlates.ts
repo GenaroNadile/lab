@@ -1,4 +1,4 @@
-import type { Plate } from "../../Calculations/types";
+import type { Plate } from "../../PlateTable/plate";
 import {
   type Cell,
   type Sheet,

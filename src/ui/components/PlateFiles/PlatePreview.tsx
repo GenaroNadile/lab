@@ -1,5 +1,4 @@
-import { COLUMNS, ROWS } from "../Calculations/constants";
-import type { Plate } from "../Calculations/types";
+import { COLUMNS, ROWS, type Plate } from "../PlateTable/plate";
 import { styles } from "./styles";
 
 type Props = {

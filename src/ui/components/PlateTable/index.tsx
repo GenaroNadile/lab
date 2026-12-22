@@ -1,7 +1,6 @@
 import { useRef, useState, type KeyboardEvent } from "react";
-import { COLUMNS, ROWS } from "./constants";
-import { styles } from "./ELISA.styles";
-import type { Plate, Well } from "./types";
+import { COLUMNS, ROWS, type Plate, type Well } from "./plate";
+import { styles } from "./PlateTable.styles";
 
 type Props = {
   plate: Plate;

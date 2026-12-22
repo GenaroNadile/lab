@@ -10,7 +10,7 @@ import { parsePlateFile } from "./parsePlateFile";
 // The expected values were checked against the files themselves. If a change
 // to the parser alters them, check the file again before updating them here.
 
-const samples = resolve(import.meta.dirname, "../../../../../../muestras_lectores");
+const samples = resolve(import.meta.dirname, "../../../../../muestras_lectores");
 
 type Expected = {
   file: string;

@@ -4,38 +4,73 @@ import {
   NavLink,
   Outlet,
   RouterProvider,
+  useLocation,
   useMatch,
 } from "react-router";
 import App from "./App";
+import { PlateFileSelection } from "./components/PlateFiles";
 import ELISACalculations from "./Screens/ELISA/Calculations";
-import ELISAFileSelection from "./Screens/ELISA/FileSelection";
-import { styles } from "./Layout.styles";
+import ProteinAssayCalculations from "./Screens/ProteinAssay/Calculations";
+import ProteinAssayFileSelection from "./Screens/ProteinAssay/FileSelection";
+import { styles, type TabColor } from "./Layout.styles";
 
-const tabClass = ({ isActive }: { isActive: boolean }) =>
-  isActive ? styles.activeTab : styles.tab;
+/** The experiments' tabs, in order */
+const EXPERIMENTS: { path: string; label: string; color: TabColor }[] = [
+  { path: "/ELISA", label: "ELISA 96", color: "blue" },
+  { path: "/ProteinAssay", label: "Colorimétricos", color: "red" },
+];
+
+const tabClass = (color: TabColor, isActive: boolean) =>
+  `${isActive ? styles.activeTab : styles.tab} ${styles.tabColors[color]}`;
+
+/** An experiment's tab. A NavLink is only active on its own path
+ *  (/ELISA/files and below); this one is active on every /ELISA/... screen */
+function ExperimentTab({
+  path,
+  label,
+  color,
+}: {
+  path: string;
+  label: string;
+  color: TabColor;
+}) {
+  const isActive = useMatch(`${path}/*`) !== null;
+
+  return (
+    <Link
+      to={`${path}/files`}
+      className={tabClass(color, isActive)}
+      aria-current={isActive ? "page" : undefined}
+    >
+      {label}
+    </Link>
+  );
+}
 
 function Layout() {
-  const inElisa = useMatch("/ELISA/*") !== null;
+  const { pathname } = useLocation();
+  // The open tab's color, used by its whole page; Inicio's when it's none
+  const color =
+    EXPERIMENTS.find(({ path }) => pathname.startsWith(`${path}/`))?.color ??
+    "yellow";
 
   return (
     <>
-      <nav className={styles.nav}>
+      <nav className={`${styles.nav} ${styles.tabColors[color]}`}>
         <div className={styles.tabList}>
-          <NavLink to="/" end className={tabClass}>
+          <NavLink
+            to="/"
+            end
+            className={({ isActive }) => tabClass("yellow", isActive)}
+          >
             Inicio
           </NavLink>
-          {/* A NavLink is only active on its own path (/ELISA/files and
-              below); this tab is active on every /ELISA/... screen */}
-          <Link
-            to="/ELISA/files"
-            className={tabClass({ isActive: inElisa })}
-            aria-current={inElisa ? "page" : undefined}
-          >
-            ELISA 96
-          </Link>
+          {EXPERIMENTS.map((experiment) => (
+            <ExperimentTab key={experiment.path} {...experiment} />
+          ))}
         </div>
       </nav>
-      <main>
+      <main className={`${styles.page} ${styles.tabColors[color]}`}>
         <Outlet />
       </main>
     </>
@@ -48,7 +83,18 @@ const router = createHashRouter([
     children: [
       { path: "/", element: <App /> },
       { path: "/ELISA/calculations", element: <ELISACalculations /> },
-      { path: "/ELISA/files", element: <ELISAFileSelection /> },
+      {
+        path: "/ELISA/files",
+        element: (
+          <PlateFileSelection
+            name="ELISA"
+            calculationsPath="/ELISA/calculations"
+            title="Tabla"
+          />
+        ),
+      },
+      { path: "/ProteinAssay/calculations", element: <ProteinAssayCalculations /> },
+      { path: "/ProteinAssay/files", element: <ProteinAssayFileSelection /> },
     ],
   },
 ]);

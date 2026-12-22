@@ -1,4 +1,4 @@
-import type { Plate } from "../../Calculations/types";
+import type { Plate } from "../../PlateTable/plate";
 
 /** One cell as it comes out of the file: numbers stay numbers, empty cells are null */
 export type Cell = string | number | boolean | null;

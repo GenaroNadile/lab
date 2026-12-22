@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { styles } from "./ELISA.styles";
+import { styles } from "./PlateAnalysis.styles";
 
 export type MenuItem = { label: string; onSelect: () => void };
 

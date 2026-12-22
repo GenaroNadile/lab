@@ -1,4 +1,4 @@
-import { styles } from "./ELISA.styles";
+import { styles } from "./PlateAnalysis.styles";
 import type { BlanksValues } from "./types";
 
 type Props = {

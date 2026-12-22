@@ -1,0 +1,23 @@
+/** Row letters of a 96-well plate */
+export const ROWS = ["A", "B", "C", "D", "E", "F", "G", "H"];
+
+/** Column numbers of a 96-well plate: 1 to 12 */
+export const COLUMNS = Array.from({ length: 12 }, (_, i) => i + 1);
+
+/** One value per well: plate[row][column], null while the well is empty */
+export type Plate = (number | null)[][];
+
+/** A well's position: indexes into ROWS (0 = A) and COLUMNS (0 = 1) */
+export type Well = { row: number; col: number };
+
+export const createEmptyPlate = (): Plate => ROWS.map(() => COLUMNS.map(() => null));
+
+/** A copy of the plate with one well changed to what was typed ("" empties it) */
+export const withWell = (plate: Plate, { row, col }: Well, input: string): Plate =>
+  plate.map((values, r) =>
+    r !== row
+      ? values
+      : values.map((value, c) =>
+          c !== col ? value : input === "" ? null : Number(input),
+        ),
+  );

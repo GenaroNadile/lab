@@ -8,7 +8,6 @@ app.on("ready", () => {
       preload: path.join(app.getAppPath(), "dist-electron/preload.cjs"),
     },
   });
-  console.log(isDev());
   if (isDev()) {
     mainWindow.loadURL("http://localhost:5123");
   } else {

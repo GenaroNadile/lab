@@ -6,7 +6,7 @@ import { PlateFormatError, readCustomTable } from "./customTable";
 import { readSheets } from "./parsePlateFile";
 
 /** Our own example files, in test-data/ at the project root */
-const testData = resolve(import.meta.dirname, "../../../../../../test-data");
+const testData = resolve(import.meta.dirname, "../../../../../test-data");
 const testFile = (name: string) => new Uint8Array(readFileSync(resolve(testData, name)));
 
 const ROWS = "ABCDEFGH".split("");
