@@ -7,6 +7,10 @@ type Props = {
   isBlank: (well: Well) => boolean;
   /** Wells marked as standards get a tint; none when left out */
   isStandard?: (well: Well) => boolean;
+  /** Wells marked as controls get a green tint; none when left out */
+  isControl?: (well: Well) => boolean;
+  /** Wells filled with PBS get a yellow tint; none when left out */
+  isPbs?: (well: Well) => boolean;
   /** A well's input changed: raw text, "" when cleared */
   onWellChange: (well: Well, input: string) => void;
   /** A well was right-clicked at (x, y), in viewport coordinates */
@@ -21,6 +25,8 @@ export const PlateTable = ({
   plate,
   isBlank,
   isStandard,
+  isControl,
+  isPbs,
   onWellChange,
   onWellContextMenu,
   onColumnContextMenu,
@@ -112,7 +118,11 @@ export const PlateTable = ({
                       ? styles.blankWell
                       : isStandard?.(well)
                         ? styles.standardWell
-                        : styles.well
+                        : isControl?.(well)
+                          ? styles.controlWell
+                          : isPbs?.(well)
+                            ? styles.pbsWell
+                            : styles.well
                   }
                   onContextMenu={
                     onWellContextMenu

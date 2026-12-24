@@ -7,10 +7,13 @@ export type { Plate, Well };
  *  (react-router's location.state) */
 export type CalculationsState = {
   plate: Plate;
+  /** Each well's concentration, from a second file; only experiments that
+   *  ask for one (MTT) send it, and only when it was loaded */
+  concentrations?: Plate;
 };
 
 /** Average, maximum and minimum of the blank wells ("N/A" when there are none) */
-export type BlanksValues = {
+export type SummaryValues = {
   average: number | string;
   max: number | string;
   min: number | string;

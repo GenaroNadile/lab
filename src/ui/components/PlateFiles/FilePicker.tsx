@@ -6,32 +6,25 @@ import { styles } from "./styles";
 
 type Props = {
   title: string;
+  description?: string;
   data: PlateFile | null;
   onLoad: (data: PlateFile) => void;
-  /** Index into data.reads of the plate in use */
   selected: number;
   onSelect: (index: number) => void;
-  /** A second plate of the file, subtracted from the first; no field when
-   *  left out */
   reference?: {
-    /** Index into data.reads, or null for none */
     selected: number | null;
     onSelect: (index: number | null) => void;
   };
-  /** Blocks picking a file, e.g. until a reader model is selected */
   disabled?: boolean;
-  /** The selected reader's id: decides how the file is read */
   reader: string;
 };
 
-/** A plate's name in the lists */
 const readName = ({ label, derived }: PlateRead) =>
   derived ? `${label} (calculado)` : label;
 
-/** One file slot: a button to pick a reader's export and, when the file has
- *  several plates (reads, wavelengths, time points…), a list to pick one */
 export const FilePicker = ({
   title,
+  description,
   data,
   onLoad,
   selected,
@@ -45,7 +38,6 @@ export const FilePicker = ({
   const onChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const input = e.currentTarget;
     const file = input.files?.[0];
-    // Clear it, so picking the same file again still fires onChange
     input.value = "";
     if (!file) return;
 
@@ -53,7 +45,6 @@ export const FilePicker = ({
     try {
       loaded = await readPlateFile(file, reader);
     } catch (e) {
-      // A custom table with the wrong layout says what's wrong and where
       setError(
         e instanceof PlateFormatError
           ? `"${file.name}": ${e.message}`
@@ -62,7 +53,9 @@ export const FilePicker = ({
       return;
     }
     if (loaded.reads.length === 0) {
-      setError(`No se encontró ninguna placa de 96 pocillos en "${file.name}".`);
+      setError(
+        `No se encontró ninguna placa de 96 pocillos en "${file.name}".`,
+      );
       return;
     }
     onLoad(loaded);
@@ -74,20 +67,18 @@ export const FilePicker = ({
       <div className={styles.header}>
         <h2 className={styles.title}>{title}</h2>
         {data && (
-          // Long paths get cut with "…" on the left; the tooltip shows the
-          // whole one. <bdi dir="ltr"> keeps the path itself left-to-right,
-          // or rtl would move symbols like "C:\" or ".csv" around
           <span className={styles.filePath} title={data.filePath}>
             <bdi dir="ltr">{data.filePath}</bdi>
           </span>
         )}
       </div>
+      {description && <p className={styles.hint}>{description}</p>}
 
-      {/* The native input is hidden: the label is the visible button and opens it */}
-      {/* A disabled input doesn't open the dialog, even when its label is clicked */}
       <label
         className={disabled ? styles.buttonDisabled : styles.button}
-        title={disabled ? "Primero seleccioná un lector de microplacas" : undefined}
+        title={
+          disabled ? "Primero seleccioná un lector de microplacas" : undefined
+        }
       >
         {data ? "Cambiar archivo" : "Seleccionar archivo"}
         <input
@@ -123,7 +114,9 @@ export const FilePicker = ({
             className={styles.readSelect}
             value={reference.selected ?? ""}
             onChange={(e) =>
-              reference.onSelect(e.target.value === "" ? null : Number(e.target.value))
+              reference.onSelect(
+                e.target.value === "" ? null : Number(e.target.value),
+              )
             }
           >
             <option value="">Ninguna</option>

@@ -1,10 +1,7 @@
 import { twMerge } from "tailwind-merge";
 
-const calculate = [
-  "inline-block px-6 py-2 rounded-md border border-tab-border",
-  "bg-tab font-semibold text-tab-text no-underline hover:bg-tab-hover",
-  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tab-focus",
-].join(" ");
+const plateWell =
+  "h-9 truncate border border-tab-border px-1 text-center text-xs text-heading";
 
 const button = [
   "self-start cursor-pointer px-4 py-2 rounded-md border border-tab-border",
@@ -30,18 +27,9 @@ export const styles = {
   /** Bottom bar with the Calcular button, on the right */
   actions: "mt-6 flex justify-between",
 
-  /** The Calcular link, styled as a button */
-  calculate,
-
-  /** Calcular before a file is loaded: faded, no hover */
-  calculateDisabled: twMerge(
-    calculate,
-    "cursor-not-allowed opacity-50 hover:bg-tab",
-  ),
-
   /** The file's selector on top, its plate below, full width.
    *  text-left overrides the centered text everything inherits from #root */
-  picker: "flex flex-col gap-4 text-left",
+  picker: "flex flex-col gap-4 text-left [&+&]:mt-6",
 
   /** Plate extracted from a file (read-only): fills its column, 12 equal columns */
   plate: "w-full table-fixed border-collapse",
@@ -53,7 +41,10 @@ export const styles = {
   plateCorner: "w-8",
 
   /** One well: small text so values fit in narrow windows */
-  plateWell: "h-9 truncate border border-tab-border px-1 text-center text-xs text-heading",
+  plateWell,
+
+  /** A well filled with PBS: the same yellow as PlateTable's */
+  platePbsWell: twMerge(plateWell, "bg-yellow-200 dark:bg-yellow-800/50"),
 
   /** One file slot */
   card: "flex min-w-0 flex-col gap-3 p-4 rounded-md border border-tab-border",

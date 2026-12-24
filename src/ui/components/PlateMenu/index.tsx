@@ -1,0 +1,113 @@
+import { COLUMNS, ROWS, type Well } from "../PlateTable/plate";
+import type { MenuItem } from "./WellMenu";
+import { WellMenu } from "./WellMenu";
+
+/** A column's wells, from A to H */
+const columnWells = (col: number): Well[] => ROWS.map((_, row) => ({ row, col }));
+
+/** What a right-click menu is for: one well, or a whole column */
+export type MenuTarget = { well: Well } | { col: number };
+
+/** An open menu: where it opens and what it is for */
+export type OpenMenu = { x: number; y: number } & MenuTarget;
+
+/** A kind of mark the menu can add and remove */
+type Marks = {
+  isMarked: (well: Well) => boolean;
+  onAdd: (wells: Well[]) => void;
+  onRemove: (wells: Well[]) => void;
+};
+
+type Props = {
+  menu: OpenMenu;
+  isBlank: (well: Well) => boolean;
+  onAddBlank: (well: Well) => void;
+  onRemoveBlank: (well: Well) => void;
+  /** Standards: their options, for wells and columns, only show when given */
+  standards?: Marks;
+  /** Controls: their options only show when given */
+  controls?: Marks;
+  /** Marks a well as treated; the option only shows when this is given */
+  onAddTreated?: (well: Well) => void;
+  onClose: () => void;
+};
+
+/** The plate's right-click menu: marks wells as blanks, standards or
+ *  controls (whole columns as standards), and unmarks them */
+export const PlateMenu = ({
+  menu,
+  isBlank,
+  onAddBlank,
+  onRemoveBlank,
+  standards,
+  controls,
+  onAddTreated,
+  onClose,
+}: Props) => {
+  const wellItems = (well: Well): MenuItem[] => {
+    if (isBlank(well)) {
+      return [{ label: "Quitar blanco", onSelect: () => onRemoveBlank(well) }];
+    }
+    if (standards?.isMarked(well)) {
+      return [
+        { label: "Quitar estándar", onSelect: () => standards.onRemove([well]) },
+      ];
+    }
+    if (controls?.isMarked(well)) {
+      return [
+        { label: "Quitar control", onSelect: () => controls.onRemove([well]) },
+      ];
+    }
+    const items: MenuItem[] = [
+      { label: "Marcar como blanco", onSelect: () => onAddBlank(well) },
+    ];
+    if (standards) {
+      items.push({
+        label: "Marcar como estándar",
+        onSelect: () => standards.onAdd([well]),
+      });
+    }
+    if (controls) {
+      items.push({
+        label: "Marcar como control",
+        onSelect: () => controls.onAdd([well]),
+      });
+    }
+    if (onAddTreated) {
+      items.push({
+        label: "Marcar como tratado",
+        onSelect: () => onAddTreated(well),
+      });
+    }
+    return items;
+  };
+
+  const columnItems = (col: number): MenuItem[] => {
+    if (!standards) return [];
+    const wells = columnWells(col);
+    const name = COLUMNS[col];
+    const items: MenuItem[] = [];
+    if (!wells.every(standards.isMarked)) {
+      items.push({
+        label: `Marcar columna ${name} como estándares (A a H)`,
+        onSelect: () => standards.onAdd(wells),
+      });
+    }
+    if (wells.some(standards.isMarked)) {
+      items.push({
+        label: `Quitar columna ${name} de estándares`,
+        onSelect: () => standards.onRemove(wells),
+      });
+    }
+    return items;
+  };
+
+  return (
+    <WellMenu
+      x={menu.x}
+      y={menu.y}
+      onClose={onClose}
+      items={"well" in menu ? wellItems(menu.well) : columnItems(menu.col)}
+    />
+  );
+};

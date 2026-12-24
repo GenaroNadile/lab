@@ -110,6 +110,7 @@ const router = createHashRouter([
             calculationsPath="/MTT/calculations"
             title="Absorbancia a 570 nm"
             withReference
+            withConcentrations
           />
         ),
       },

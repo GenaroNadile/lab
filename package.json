@@ -14,7 +14,7 @@
     "test:watch": "vitest",
     "preview": "vite preview",
     "transpile:electron": "tsc --project src/electron/tsconfig.json",
-    "dist:mac": "pnpm run transpile:electron && pnpm run build && electron-builder --mac --arm64",
+    "dist:mac": "pnpm run transpile:electron && pnpm run build && electron-builder --mac --universal",
     "dist:win": "pnpm run transpile:electron && pnpm run build && electron-builder --win --x64",
     "dist:linux": "pnpm run transpile:electron && pnpm run build && electron-builder --linux --x64"
   },

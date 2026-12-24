@@ -1,17 +1,18 @@
 import { styles } from "./PlateAnalysis.styles";
-import type { BlanksValues } from "./types";
+import type { SummaryValues } from "./types";
 
 type Props = {
   /** null when a blank well has no value yet */
-  blanksValues: BlanksValues | null;
+  values: SummaryValues | null;
+  title?: string;
 };
 
 /** Shows the average, maximum and minimum of the wells marked as blanks */
-export const BlanksSummary = ({ blanksValues }: Props) => {
+export const ValuesSummary = ({ values, title }: Props) => {
   return (
     <section className={styles.blanks}>
-      <h2>Blancos</h2>
-      {blanksValues !== null ? (
+      <h2>{title || "Blancos"}</h2>
+      {values !== null ? (
         <table className={styles.summaryTable}>
           <thead>
             <tr>
@@ -28,9 +29,9 @@ export const BlanksSummary = ({ blanksValues }: Props) => {
           </thead>
           <tbody>
             <tr>
-              <td className={styles.summaryCell}>{blanksValues.average}</td>
-              <td className={styles.summaryCell}>{blanksValues.max}</td>
-              <td className={styles.summaryCell}>{blanksValues.min}</td>
+              <td className={styles.summaryCell}>{values.average}</td>
+              <td className={styles.summaryCell}>{values.max}</td>
+              <td className={styles.summaryCell}>{values.min}</td>
             </tr>
           </tbody>
         </table>

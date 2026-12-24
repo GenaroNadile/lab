@@ -3,9 +3,7 @@ import { PlateFileSelection } from "../../../components/PlateFiles";
 import { styles } from "../../../components/PlateFiles/styles";
 import { ASSAY_PARAM, ASSAYS, findAssay } from "../assays";
 
-/** File selection of the colorimetric assays: which one it is, then its file */
 const ProteinAssayFileSelection = () => {
-  // "" = none picked yet
   const [assayId, setAssayId] = useState("");
   const assay = findAssay(assayId);
 

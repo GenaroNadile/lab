@@ -34,4 +34,10 @@ export const styles = {
 
   /** A well marked as a standard: tinted with the open tab's color */
   standardWell: twMerge(well, "bg-tab/60 dark:bg-tab/25"),
+
+  /** A well marked as a control: green, in light and dark mode */
+  controlWell: twMerge(well, "bg-emerald-200 dark:bg-emerald-800/50"),
+
+  /** A well filled with PBS: yellow, in light and dark mode */
+  pbsWell: twMerge(well, "bg-yellow-200 dark:bg-yellow-800/50"),
 };

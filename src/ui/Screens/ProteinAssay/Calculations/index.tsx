@@ -2,18 +2,18 @@ import { useState } from "react";
 import { Navigate, useLocation, useSearchParams } from "react-router";
 import { PlateAnalysis } from "../../../components/PlateAnalysis";
 import type { CalculationsState } from "../../../components/PlateAnalysis/types";
-import { createEmptyPlate, type Plate } from "../../../components/PlateTable/plate";
+import {
+  createEmptyPlate,
+  type Plate,
+} from "../../../components/PlateTable/plate";
 import { ASSAY_PARAM, findAssay } from "../assays";
 import { styles } from "./Calculations.styles";
 
-/** Calculations of a colorimetric assay. The URL says which one (?assay=bca):
- *  it decides the units, the fits and the fields shown. */
+// Calculations of a colorimetric assays.
 const ProteinAssayCalculations = () => {
   const [params] = useSearchParams();
   const assay = findAssay(params.get(ASSAY_PARAM));
 
-  // Plate read from the files screen's "Calcular" link; null when this
-  // screen was opened some other way
   const fromFiles = useLocation().state as CalculationsState | null;
   const [initialPlate] = useState<Plate>(
     () => fromFiles?.plate ?? createEmptyPlate(),
