@@ -1,38 +1,47 @@
 import { useState, type ReactNode } from "react";
-import { Link } from "react-router";
+import { LinkButton } from "../LinkButton";
 import type { CalculationsState } from "../PlateAnalysis/types";
+import { PlateTable } from "../PlateTable";
+import { createEmptyPlate, withWell, type Plate } from "../PlateTable/plate";
 import { FilePicker } from "./FilePicker";
+import { countValues } from "./parsing/cells";
 import { PlatePreview } from "./PlatePreview";
 import { ReaderSelect } from "./ReaderSelect";
 import { plateOf, type PlateSlot } from "./readPlateFile";
+import { CUSTOM_TABLE_ID } from "./readers";
 import { styles } from "./styles";
 
 type Props = {
-  /** The experiment's name, as shown to the user */
   name: string;
-  /** Where the plate is sent; null while something is still to be chosen,
-   *  which disables both ways of getting there */
   calculationsPath: string | null;
-  /** What is missing while calculationsPath is null, shown as a tooltip */
   missing?: string;
-  /** Heading of the file slot: what the file should hold */
   title: string;
-  /** The experiment's own fields, above the reader */
+  withReference?: boolean;
+  withConcentrations?: boolean;
   children?: ReactNode;
 };
 
-/** An experiment's first screen: picks the reader and the file with its plate,
- *  and opens the calculations with it */
+// Selects assay and plate file
 export const PlateFileSelection = ({
   name,
   calculationsPath,
   missing,
   title,
+  withReference = false,
+  withConcentrations = false,
   children,
 }: Props) => {
-  // Reader model the file comes from ("" = none picked yet)
   const [reader, setReader] = useState("");
   const [slot, setSlot] = useState<PlateSlot>(null);
+  const [concentrationsSlot, setConcentrationsSlot] = useState<PlateSlot>(null);
+  // Editable: filled from the file, or typed by hand when there is none
+  const [concentrations, setConcentrations] = useState<Plate>(createEmptyPlate);
+
+  /** A concentrations file, or another of its reads, replaces what was typed */
+  const changeConcentrationsSlot = (next: PlateSlot) => {
+    setConcentrationsSlot(next);
+    setConcentrations(plateOf(next) ?? createEmptyPlate());
+  };
 
   // A new reader starts over with no file
   const changeReader = (id: string) => {
@@ -41,6 +50,7 @@ export const PlateFileSelection = ({
   };
 
   const plate = plateOf(slot);
+  const hasConcentrations = countValues(concentrations) > 0;
 
   return (
     <div className={styles.container}>
@@ -48,56 +58,80 @@ export const PlateFileSelection = ({
       <ReaderSelect value={reader} onChange={changeReader} />
 
       <div className={styles.picker}>
-        {/* key={reader}: a new reader remounts the picker, which also clears
-            any error message it was showing */}
+        {/* key={reader}: clears errors when changing reader*/}
         <FilePicker
           key={reader}
           title={title}
           data={slot?.file ?? null}
-          // A new file starts on its first plate: the raw read, when it can tell
-          onLoad={(file) => setSlot({ file, read: 0 })}
+          onLoad={(file) => setSlot({ file, read: 0, reference: null })}
           selected={slot?.read ?? 0}
-          onSelect={(read) => slot && setSlot({ ...slot, read })}
+          onSelect={(read) =>
+            slot &&
+            setSlot({
+              ...slot,
+              read,
+              // If the reference is selected as main file then we clear reference
+              reference: slot.reference === read ? null : slot.reference,
+            })
+          }
+          reference={
+            withReference
+              ? {
+                  selected: slot?.reference ?? null,
+                  onSelect: (reference) =>
+                    slot && setSlot({ ...slot, reference }),
+                }
+              : undefined
+          }
           disabled={!reader}
           reader={reader}
         />
         <PlatePreview plate={plate} />
       </div>
 
+      {withConcentrations && (
+        <div className={styles.picker}>
+          <FilePicker
+            title="Concentraciones (opcional)"
+            description="Tabla con las filas A-H y las columnas 1-12: la concentración de cada pocillo. Los pocillos vacíos no tienen concentración. También se pueden escribir en la tabla."
+            data={concentrationsSlot?.file ?? null}
+            onLoad={(file) =>
+              changeConcentrationsSlot({ file, read: 0, reference: null })
+            }
+            selected={concentrationsSlot?.read ?? 0}
+            onSelect={(read) =>
+              concentrationsSlot &&
+              changeConcentrationsSlot({ ...concentrationsSlot, read })
+            }
+            reader={CUSTOM_TABLE_ID}
+          />
+          <PlateTable
+            plate={concentrations}
+            isBlank={() => false}
+            onWellChange={(well, input) =>
+              setConcentrations((prev) => withWell(prev, well, input))
+            }
+          />
+        </div>
+      )}
+
       <div className={styles.actions}>
-        {/* A link can't be disabled: while something is missing, show
-            look-alikes that do nothing */}
-        {calculationsPath ? (
-          <Link to={calculationsPath} className={styles.calculate}>
-            {name} con tabla vacía
-          </Link>
-        ) : (
-          <span
-            aria-disabled="true"
-            title={missing}
-            className={styles.calculateDisabled}
-          >
-            {name} con tabla vacía
-          </span>
-        )}
-        {calculationsPath && plate ? (
-          <Link
-            to={calculationsPath}
-            // Read on the calculations screen with useLocation().state
-            state={{ plate } satisfies CalculationsState}
-            className={styles.calculate}
-          >
-            Calcular
-          </Link>
-        ) : (
-          <span
-            aria-disabled="true"
-            title={calculationsPath ? undefined : missing}
-            className={styles.calculateDisabled}
-          >
-            Calcular
-          </span>
-        )}
+        <LinkButton to={calculationsPath} disabledTitle={missing}>
+          {name} con tabla vacía
+        </LinkButton>
+        <LinkButton
+          to={plate ? calculationsPath : null}
+          state={
+            plate &&
+            ({
+              plate,
+              ...(hasConcentrations && { concentrations }),
+            } satisfies CalculationsState)
+          }
+          disabledTitle={calculationsPath ? undefined : missing}
+        >
+          Calcular
+        </LinkButton>
       </div>
     </div>
   );

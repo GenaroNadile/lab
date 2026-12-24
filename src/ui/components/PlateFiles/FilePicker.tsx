@@ -1,29 +1,35 @@
 import { useState, type ChangeEvent } from "react";
 import { PlateFormatError } from "./parsing/customTable";
+import type { PlateRead } from "./parsing/findPlates";
 import { readPlateFile, type PlateFile } from "./readPlateFile";
 import { styles } from "./styles";
 
 type Props = {
   title: string;
+  description?: string;
   data: PlateFile | null;
   onLoad: (data: PlateFile) => void;
-  /** Index into data.reads of the plate in use */
   selected: number;
   onSelect: (index: number) => void;
-  /** Blocks picking a file, e.g. until a reader model is selected */
+  reference?: {
+    selected: number | null;
+    onSelect: (index: number | null) => void;
+  };
   disabled?: boolean;
-  /** The selected reader's id: decides how the file is read */
   reader: string;
 };
 
-/** One file slot: a button to pick a reader's export and, when the file has
- *  several plates (reads, wavelengths, time points…), a list to pick one */
+const readName = ({ label, derived }: PlateRead) =>
+  derived ? `${label} (calculado)` : label;
+
 export const FilePicker = ({
   title,
+  description,
   data,
   onLoad,
   selected,
   onSelect,
+  reference,
   disabled = false,
   reader,
 }: Props) => {
@@ -32,7 +38,6 @@ export const FilePicker = ({
   const onChange = async (e: ChangeEvent<HTMLInputElement>) => {
     const input = e.currentTarget;
     const file = input.files?.[0];
-    // Clear it, so picking the same file again still fires onChange
     input.value = "";
     if (!file) return;
 
@@ -40,7 +45,6 @@ export const FilePicker = ({
     try {
       loaded = await readPlateFile(file, reader);
     } catch (e) {
-      // A custom table with the wrong layout says what's wrong and where
       setError(
         e instanceof PlateFormatError
           ? `"${file.name}": ${e.message}`
@@ -49,7 +53,9 @@ export const FilePicker = ({
       return;
     }
     if (loaded.reads.length === 0) {
-      setError(`No se encontró ninguna placa de 96 pocillos en "${file.name}".`);
+      setError(
+        `No se encontró ninguna placa de 96 pocillos en "${file.name}".`,
+      );
       return;
     }
     onLoad(loaded);
@@ -61,20 +67,18 @@ export const FilePicker = ({
       <div className={styles.header}>
         <h2 className={styles.title}>{title}</h2>
         {data && (
-          // Long paths get cut with "…" on the left; the tooltip shows the
-          // whole one. <bdi dir="ltr"> keeps the path itself left-to-right,
-          // or rtl would move symbols like "C:\" or ".csv" around
           <span className={styles.filePath} title={data.filePath}>
             <bdi dir="ltr">{data.filePath}</bdi>
           </span>
         )}
       </div>
+      {description && <p className={styles.hint}>{description}</p>}
 
-      {/* The native input is hidden: the label is the visible button and opens it */}
-      {/* A disabled input doesn't open the dialog, even when its label is clicked */}
       <label
         className={disabled ? styles.buttonDisabled : styles.button}
-        title={disabled ? "Primero seleccioná un lector de microplacas" : undefined}
+        title={
+          disabled ? "Primero seleccioná un lector de microplacas" : undefined
+        }
       >
         {data ? "Cambiar archivo" : "Seleccionar archivo"}
         <input
@@ -96,11 +100,42 @@ export const FilePicker = ({
           >
             {data.reads.map((read, i) => (
               <option key={i} value={i}>
-                {read.derived ? `${read.label} (calculado)` : read.label}
+                {readName(read)}
               </option>
             ))}
           </select>
         </label>
+      )}
+
+      {data && reference && data.reads.length > 1 && (
+        <label className={styles.readField}>
+          <span>Restar referencia (opcional)</span>
+          <select
+            className={styles.readSelect}
+            value={reference.selected ?? ""}
+            onChange={(e) =>
+              reference.onSelect(
+                e.target.value === "" ? null : Number(e.target.value),
+              )
+            }
+          >
+            <option value="">Ninguna</option>
+            {data.reads.map(
+              (read, i) =>
+                // Subtracting a plate from itself would leave only zeros
+                i !== selected && (
+                  <option key={i} value={i}>
+                    {readName(read)}
+                  </option>
+                ),
+            )}
+          </select>
+        </label>
+      )}
+      {data && reference && data.reads.length === 1 && (
+        <p className={styles.hint}>
+          El archivo tiene una sola lectura: no hay una referencia para restar.
+        </p>
       )}
 
       {error && <p className={styles.error}>{error}</p>}

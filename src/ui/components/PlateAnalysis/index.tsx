@@ -1,21 +1,18 @@
 import { useCallback, useMemo, useState } from "react";
 import { PlateTable } from "../PlateTable";
-import { withWell } from "../PlateTable/plate";
-import { BlanksSummary } from "./BlanksSummary";
-import { COLUMNS, ROWS } from "./constants";
+import { isSameWell, withWell } from "../PlateTable/plate";
+import { ValuesSummary } from "./ValuesSummary";
+import type { OpenMenu } from "../PlateMenu";
+import { PlateMenu } from "../PlateMenu";
 import { styles } from "./PlateAnalysis.styles";
 import { StandardCurve } from "./StandardCurve";
-import type { BlanksValues, CurveOptions, Plate, Standard, Well } from "./types";
-import type { MenuItem } from "./WellMenu";
-import { WellMenu } from "./WellMenu";
-
-const isSameWell = (a: Well, b: Well) => a.row === b.row && a.col === b.col;
-
-/** A column's wells, from A to H */
-const columnWells = (col: number): Well[] => ROWS.map((_, row) => ({ row, col }));
-
-/** What a right-click menu is for: one well, or a whole column */
-type MenuTarget = { well: Well } | { col: number };
+import type {
+  SummaryValues,
+  CurveOptions,
+  Plate,
+  Standard,
+  Well,
+} from "./types";
 
 type Props = {
   /** The plate to start from; it is edited here afterwards */
@@ -26,20 +23,15 @@ type Props = {
 
 /** One plate's whole analysis: its wells, marked as blanks, standards or
  *  samples, the calibration curve and the samples' concentrations */
-export const PlateAnalysis = ({
-  initialPlate,
-  curveOptions,
-}: Props) => {
+export const PlateAnalysis = ({ initialPlate, curveOptions }: Props) => {
   const [plate, setPlate] = useState<Plate>(initialPlate);
   const [blanks, setBlanks] = useState<Well[]>([]);
   const [standards, setStandards] = useState<Standard[]>([]);
-  const [menu, setMenu] = useState<
-    ({ x: number; y: number } & MenuTarget) | null
-  >(null);
+  const [menu, setMenu] = useState<OpenMenu | null>(null);
 
   const isBlank = (well: Well) => blanks.some((b) => isSameWell(b, well));
 
-  const blanksValues = useMemo<BlanksValues | null>(() => {
+  const blanksValues = useMemo<SummaryValues | null>(() => {
     const values = blanks.map(({ row, col }) => plate[row][col]);
 
     if (!values.every((value) => value !== null)) {
@@ -77,7 +69,9 @@ export const PlateAnalysis = ({
   /** Marks wells as standards, in the order given. Wells already marked keep
    *  their concentration; blanks among them stop being blanks. */
   const addStandards = (wells: Well[]) => {
-    setBlanks((prev) => prev.filter((b) => !wells.some((w) => isSameWell(b, w))));
+    setBlanks((prev) =>
+      prev.filter((b) => !wells.some((w) => isSameWell(b, w))),
+    );
     setStandards((prev) => [
       ...prev,
       ...wells
@@ -99,38 +93,6 @@ export const PlateAnalysis = ({
           : s,
       ),
     );
-
-  const menuItems = (well: Well): MenuItem[] => {
-    if (isBlank(well)) {
-      return [{ label: "Quitar blanco", onSelect: () => removeBlank(well) }];
-    }
-    if (isStandard(well)) {
-      return [{ label: "Quitar estándar", onSelect: () => removeStandard(well) }];
-    }
-    return [
-      { label: "Marcar como blanco", onSelect: () => addBlank(well) },
-      { label: "Marcar como estándar", onSelect: () => addStandards([well]) },
-    ];
-  };
-
-  const columnMenuItems = (col: number): MenuItem[] => {
-    const wells = columnWells(col);
-    const name = COLUMNS[col];
-    const items: MenuItem[] = [];
-    if (!wells.every(isStandard)) {
-      items.push({
-        label: `Marcar columna ${name} como estándares (A a H)`,
-        onSelect: () => addStandards(wells),
-      });
-    }
-    if (wells.some(isStandard)) {
-      items.push({
-        label: `Quitar columna ${name} de estándares`,
-        onSelect: () => removeStandards(wells),
-      });
-    }
-    return items;
-  };
 
   const openMenu = (well: Well, x: number, y: number) =>
     setMenu({ x, y, well });
@@ -156,7 +118,7 @@ export const PlateAnalysis = ({
         onWellContextMenu={openMenu}
         onColumnContextMenu={openColumnMenu}
       />
-      <BlanksSummary blanksValues={blanksValues} />
+      <ValuesSummary values={blanksValues} />
       <StandardCurve
         standards={standards}
         plate={plate}
@@ -166,11 +128,17 @@ export const PlateAnalysis = ({
         {...curveOptions}
       />
       {menu && (
-        <WellMenu
-          x={menu.x}
-          y={menu.y}
+        <PlateMenu
+          menu={menu}
+          isBlank={isBlank}
+          onAddBlank={addBlank}
+          onRemoveBlank={removeBlank}
+          standards={{
+            isMarked: isStandard,
+            onAdd: addStandards,
+            onRemove: removeStandards,
+          }}
           onClose={closeMenu}
-          items={"well" in menu ? menuItems(menu.well) : columnMenuItems(menu.col)}
         />
       )}
     </div>

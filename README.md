@@ -69,6 +69,13 @@ Colorimetric assays that read the samples off a curve of known standards. All of
 
 The assays are listed in `src/ui/Screens/ProteinAssay/assays.ts`.
 
+#### MTT
+
+Cell viability, in a plate read at 570 nm. **In progress**: the viability and IC50 calculations are not available yet.
+
+- **File selection**: works like ELISA 96. When the file holds several readings, a second one (usually 630 nm) can be subtracted as the reference. The preview shows the values with the reference already subtracted.
+- **Calculations**: for now, only the resulting plate.
+
 > Always check the results: see the notice on the Inicio page.
 
 ## Development

@@ -31,6 +31,10 @@ const tabColors = {
     "[--color-tab:#ffcdd2] [--color-tab-hover:#f9b4bb] [--color-tab-border:#ef9a9a]",
     "[--color-tab-text:#6d1217] [--color-tab-focus:#e55353]",
   ].join(" "),
+  green: [
+    "[--color-tab:#c8e6c9] [--color-tab-hover:#b2dbb4] [--color-tab-border:#81c784]",
+    "[--color-tab-text:#1b4d20] [--color-tab-focus:#43a047]",
+  ].join(" "),
 };
 
 export type TabColor = keyof typeof tabColors;
