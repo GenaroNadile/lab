@@ -99,6 +99,32 @@ const crosshairAxis = (
   linecolor: gridColor,
 });
 
+/** Plotly draws its SVGs at a fixed pixel size, the window's width: in the
+ *  PDF, whose page is narrower, the right side of the chart would be cut off.
+ *  A viewBox lets the print styles (CrosshairChart.styles) scale the drawing
+ *  down to the page; on screen it is drawn 1:1, so nothing changes there.
+ *  Called after every redraw, as a resize changes the size. */
+const makeScalable = (graphDiv: HTMLElement) => {
+  const svgs = graphDiv.querySelectorAll<SVGSVGElement>("svg.main-svg");
+  const width = svgs[0]?.getAttribute("width");
+  const height = svgs[0]?.getAttribute("height");
+  if (!width || !height) return;
+  svgs.forEach((svg) => svg.setAttribute("viewBox", `0 0 ${width} ${height}`));
+  graphDiv.style.setProperty("--plot-aspect", `${width} / ${height}`);
+  // The print styles only apply with this: without the ratio above, the chart
+  // would shrink to nothing instead of just being cut off
+  graphDiv.dataset.scalable = "";
+};
+
+/** Plotly's graph div, which emits its own events */
+type GraphDiv = HTMLElement & { on: (event: string, handler: () => void) => void };
+
+const onInitialized = (_figure: unknown, graphDiv: Readonly<HTMLElement>) => {
+  const gd = graphDiv as GraphDiv;
+  makeScalable(gd);
+  gd.on("plotly_afterplot", () => makeScalable(gd));
+};
+
 const config: Partial<Config> = {
   displaylogo: false,
   responsive: true,
@@ -209,6 +235,7 @@ export const CrosshairChart = ({
         layout={layout}
         config={config}
         useResizeHandler
+        onInitialized={onInitialized}
         className={styles.chart}
         style={{ height }}
       />

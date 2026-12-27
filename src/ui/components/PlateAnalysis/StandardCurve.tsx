@@ -1,8 +1,5 @@
 import { useMemo, useState } from "react";
-import {
-  CrosshairChart,
-  type ChartSeries,
-} from "../CrosshairChart";
+import { CrosshairChart, type ChartSeries } from "../CrosshairChart";
 import {
   FIT_MODELS,
   fitCalibration,
@@ -17,7 +14,13 @@ import { standardCurvePoints, standardReadings } from "./curvePoints";
 import { styles } from "./PlateAnalysis.styles";
 import { SampleConcentrations } from "./SampleConcentrations";
 import type { LabelsPlate } from "../PlateTable/plate";
-import type { CurveOptions, Plate, SampleInputs, Standard, Well } from "./types";
+import type {
+  CurveOptions,
+  Plate,
+  SampleInputs,
+  Standard,
+  Well,
+} from "./types";
 
 const DEFAULT_FIT_MODELS: FitModel[] = ["linear", "loglog", "4pl"];
 
@@ -80,7 +83,10 @@ export const StandardCurve = ({
     () => standardReadings(standards, plate, blanksAverage),
     [standards, plate, blanksAverage],
   );
-  const usable = useMemo(() => usableReadings(model, readings), [model, readings]);
+  const usable = useMemo(
+    () => usableReadings(model, readings),
+    [model, readings],
+  );
   const points = useMemo(() => standardCurvePoints(usable), [usable]);
   const fit = useMemo(() => fitCalibration(model, readings), [model, readings]);
 
@@ -138,11 +144,15 @@ export const StandardCurve = ({
   }, [plotted, series, logY]);
 
   const range = points.length
-    ? { min: points[0].concentration, max: points[points.length - 1].concentration }
+    ? {
+        min: points[0].concentration,
+        max: points[points.length - 1].concentration,
+      }
     : null;
 
   const distinctConcentrations = points.length;
-  const skippedForLogLog = model === "loglog" && usable.length < readings.length;
+  const skippedForLogLog =
+    model === "loglog" && usable.length < readings.length;
 
   return (
     <section className={styles.standards}>
@@ -195,7 +205,9 @@ export const StandardCurve = ({
                         aria-label={`Concentración de ${name}`}
                         className={styles.wellInput}
                         value={concentration ?? ""}
-                        onChange={(e) => onConcentrationChange(well, e.target.value)}
+                        onChange={(e) =>
+                          onConcentrationChange(well, e.target.value)
+                        }
                       />
                     </td>
                     <td className={styles.summaryCell}>
@@ -218,11 +230,13 @@ export const StandardCurve = ({
                 value={model}
                 onChange={(e) => setModel(e.target.value as FitModel)}
               >
-                {FIT_MODELS.filter((m) => fitModels.includes(m.value)).map(({ value, label }) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
+                {FIT_MODELS.filter((m) => fitModels.includes(m.value)).map(
+                  ({ value, label }) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ),
+                )}
               </select>
             </label>
             {model === "4pl" && (
@@ -250,90 +264,100 @@ export const StandardCurve = ({
                   checked={showCurve}
                   onChange={(e) => setShowCurve(e.target.checked)}
                 />
-                Mostrar {model === "4pl" || model === "quadratic" ? "curva" : "recta"}
+                Mostrar{" "}
+                {model === "4pl" || model === "quadratic" ? "curva" : "recta"}
               </label>
             )}
           </div>
           {skippedForLogLog && (
             <p className={styles.legend}>
-              Log-log: se omiten los estándares con concentración 0 o absorbancia
-              ≤ 0, porque no tienen logaritmo.
+              Log-log: se omiten los estándares con concentración 0 o
+              absorbancia ≤ 0, porque no tienen logaritmo.
             </p>
           )}
 
-          {plotted.length >= 2 ? (
-            <CrosshairChart
-              xLabel={withUnit("Concentración", unit)}
-              yLabel="Absorbancia − blancos"
-              logX={logX}
-              logY={logY}
-              xRange={axisRanges?.xRange}
-              yRange={axisRanges?.yRange}
-              series={series}
-            />
-          ) : (
-            <h3 className={styles.curveHint}>
-              Hacen falta al menos dos concentraciones con valor para la curva
-            </h3>
-          )}
-
-          {fit && range ? (
-            <>
-              <h3 className={styles.curveHint}>Ajuste</h3>
-              <p className={styles.legend}>{fit.formula}</p>
-              <table className={styles.summaryTable}>
-                <thead>
-                  <tr>
-                    {fit.params.map(({ label }) => (
-                      <th key={label} scope="col" className={styles.summaryHeader}>
-                        {label}
-                      </th>
-                    ))}
-                    <th scope="col" className={styles.summaryHeader}>
-                      R²
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    {fit.params.map(({ label, value }) => (
-                      <td key={label} className={styles.summaryCell}>
-                        {formatNumber(value)}
-                      </td>
-                    ))}
-                    <td className={styles.summaryCell}>{fit.r2.toFixed(4)}</td>
-                  </tr>
-                </tbody>
-              </table>
-              {fit.warning && (
-                <p role="alert" className={styles.fitWarning}>
-                  {fit.warning}
-                </p>
-              )}
-              <SampleConcentrations
-                plate={plate}
-                isSample={isSample}
-                blanksAverage={blanksAverage}
-                fit={fit}
-                range={range}
-                unit={unit}
-                inputs={sampleInputs}
-                onInputsChange={setSampleInputs}
-                labels={labels}
-                withDilution={withDilution}
-                withPerGram={withPerGram}
+          <div className={styles.graph}>
+            <p>Modelo: {model}</p>
+            {plotted.length >= 2 ? (
+              <CrosshairChart
+                xLabel={withUnit("Concentración", unit)}
+                yLabel="Absorbancia − blancos"
+                logX={logX}
+                logY={logY}
+                xRange={axisRanges?.xRange}
+                yRange={axisRanges?.yRange}
+                series={series}
               />
-              <CurveCalculator fit={fit} range={range} unit={unit} />
-            </>
-          ) : (
-            plotted.length >= 2 && (
+            ) : (
               <h3 className={styles.curveHint}>
-                {distinctConcentrations < MIN_CONCENTRATIONS[model]
-                  ? `Este ajuste necesita al menos ${MIN_CONCENTRATIONS[model]} concentraciones distintas`
-                  : "No se pudo ajustar la curva a estos estándares"}
+                Hacen falta al menos dos concentraciones con valor para la curva
               </h3>
-            )
-          )}
+            )}
+
+            {fit && range ? (
+              <>
+                <h3 className={styles.curveHint}>Ajuste</h3>
+                <p className={styles.legend}>{fit.formula}</p>
+                <table className={styles.summaryTable}>
+                  <thead>
+                    <tr>
+                      {fit.params.map(({ label }) => (
+                        <th
+                          key={label}
+                          scope="col"
+                          className={styles.summaryHeader}
+                        >
+                          {label}
+                        </th>
+                      ))}
+                      <th scope="col" className={styles.summaryHeader}>
+                        R²
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      {fit.params.map(({ label, value }) => (
+                        <td key={label} className={styles.summaryCell}>
+                          {formatNumber(value)}
+                        </td>
+                      ))}
+                      <td className={styles.summaryCell}>
+                        {fit.r2.toFixed(4)}
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+                {fit.warning && (
+                  <p role="alert" className={styles.fitWarning}>
+                    {fit.warning}
+                  </p>
+                )}
+                <SampleConcentrations
+                  plate={plate}
+                  isSample={isSample}
+                  blanksAverage={blanksAverage}
+                  fit={fit}
+                  range={range}
+                  unit={unit}
+                  inputs={sampleInputs}
+                  onInputsChange={setSampleInputs}
+                  labels={labels}
+                  withDilution={withDilution}
+                  withPerGram={withPerGram}
+                />
+                <CurveCalculator fit={fit} range={range} unit={unit} />
+              </>
+            ) : (
+              plotted.length >= 2 && (
+                <h3 className={styles.curveHint}>
+                  {distinctConcentrations < MIN_CONCENTRATIONS[model]
+                    ? `Este ajuste necesita al menos ${MIN_CONCENTRATIONS[model]} concentraciones distintas`
+                    : "No se pudo ajustar la curva a estos estándares"}
+                </h3>
+              )
+            )}
+          </div>
         </>
       )}
     </section>

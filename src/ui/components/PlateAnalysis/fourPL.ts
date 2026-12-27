@@ -23,7 +23,10 @@ export const fourPL = ({ a, b, c, d }: FourPL, x: number) =>
 
 /** The concentration that gives response y, or null when y is not strictly
  *  between the two plateaus a and d (the curve never reaches it) */
-export const inverseFourPL = ({ a, b, c, d }: FourPL, y: number): number | null => {
+export const inverseFourPL = (
+  { a, b, c, d }: FourPL,
+  y: number,
+): number | null => {
   const ratio = (a - d) / (y - d) - 1;
   if (!(ratio > 0) || !Number.isFinite(ratio)) return null;
   return c * ratio ** (1 / b);
@@ -108,7 +111,9 @@ export const fitFourPL = (readings: Reading[]): FourPLFit | null => {
 
   for (let iteration = 0; iteration < 500 && lambda < 1e16; iteration++) {
     const model = toModel(p);
-    const residuals = readings.map((r) => r.value - fourPL(model, r.concentration));
+    const residuals = readings.map(
+      (r) => r.value - fourPL(model, r.concentration),
+    );
 
     // Jacobian of the model by forward differences: J[i][j] = ∂f(x_i)/∂p_j
     const J = readings.map(() => new Array<number>(p.length).fill(0));
@@ -119,7 +124,9 @@ export const fitFourPL = (readings: Reading[]): FourPLFit | null => {
       const shiftedModel = toModel(shifted);
       readings.forEach((r, i) => {
         J[i][j] =
-          (fourPL(shiftedModel, r.concentration) - fourPL(model, r.concentration)) / h;
+          (fourPL(shiftedModel, r.concentration) -
+            fourPL(model, r.concentration)) /
+          h;
       });
     }
 
@@ -127,7 +134,9 @@ export const fitFourPL = (readings: Reading[]): FourPLFit | null => {
     const JtJ = p.map((_, j) =>
       p.map((_, k) => J.reduce((acc, row) => acc + row[j] * row[k], 0)),
     );
-    const Jtr = p.map((_, j) => J.reduce((acc, row, i) => acc + row[j] * residuals[i], 0));
+    const Jtr = p.map((_, j) =>
+      J.reduce((acc, row, i) => acc + row[j] * residuals[i], 0),
+    );
 
     // Retry with more damping until a step lowers the error
     let improved = false;
@@ -139,7 +148,11 @@ export const fitFourPL = (readings: Reading[]): FourPLFit | null => {
       const candidate = step ? p.map((v, j) => v + step[j]) : null;
       const candidateError = candidate ? sse(candidate) : Infinity;
 
-      if (candidate && Number.isFinite(candidateError) && candidateError < error) {
+      if (
+        candidate &&
+        Number.isFinite(candidateError) &&
+        candidateError < error
+      ) {
         const gain = error - candidateError;
         p = candidate;
         error = candidateError;

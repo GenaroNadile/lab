@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   createHashRouter,
   Link,
@@ -8,6 +9,9 @@ import {
   useMatch,
 } from "react-router";
 import App from "./App";
+import exportPdfIcon from "./assets/export-pdf.svg";
+import { resizeChartsForPrint } from "./components/CrosshairChart/print";
+import { Icon } from "./components/Icon";
 import { PlateFileSelection } from "./components/PlateFiles";
 import ELISACalculations from "./Screens/ELISA/Calculations";
 import MTTCalculations from "./Screens/MTT/Calculations";
@@ -15,7 +19,6 @@ import ProteinAssayCalculations from "./Screens/ProteinAssay/Calculations";
 import ProteinAssayFileSelection from "./Screens/ProteinAssay/FileSelection";
 import { styles, type TabColor } from "./Layout.styles";
 
-/** The experiments' tabs, in order */
 const EXPERIMENTS: { path: string; label: string; color: TabColor }[] = [
   { path: "/ELISA", label: "ELISA 96", color: "blue" },
   { path: "/ProteinAssay", label: "Colorimétricos", color: "red" },
@@ -25,8 +28,6 @@ const EXPERIMENTS: { path: string; label: string; color: TabColor }[] = [
 const tabClass = (color: TabColor, isActive: boolean) =>
   `${isActive ? styles.activeTab : styles.tab} ${styles.tabColors[color]}`;
 
-/** An experiment's tab. A NavLink is only active on its own path
- *  (/ELISA/files and below); this one is active on every /ELISA/... screen */
 function ExperimentTab({
   path,
   label,
@@ -46,6 +47,42 @@ function ExperimentTab({
     >
       {label}
     </Link>
+  );
+}
+
+function ExportPDFButton() {
+  const [exporting, setExporting] = useState(false);
+  const isCalculations = useMatch("/:experiment/calculations") !== null;
+  const electron = window.electron;
+  if (!electron || !isCalculations) return null;
+
+  const exportToPDF = async () => {
+    setExporting(true);
+    try {
+      if (!(await electron.choosePDFPath())) return;
+      // Charts are drawn at the window's size, too wide and flat for the page
+      const restoreCharts = await resizeChartsForPrint();
+      try {
+        await electron.savePDF();
+      } finally {
+        await restoreCharts();
+      }
+    } finally {
+      setExporting(false);
+    }
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={exportToPDF}
+      disabled={exporting}
+      aria-label="Exportar PDF"
+      title="Exportar PDF"
+      className={styles.exportButton}
+    >
+      <Icon src={exportPdfIcon} className={styles.exportButtonIcon} />
+    </button>
   );
 }
 
@@ -71,6 +108,7 @@ function Layout() {
             <ExperimentTab key={experiment.path} {...experiment} />
           ))}
         </div>
+        <ExportPDFButton />
       </nav>
       <main className={`${styles.page} ${styles.tabColors[color]}`}>
         <Outlet />
@@ -98,7 +136,10 @@ const router = createHashRouter([
           />
         ),
       },
-      { path: "/ProteinAssay/calculations", element: <ProteinAssayCalculations /> },
+      {
+        path: "/ProteinAssay/calculations",
+        element: <ProteinAssayCalculations />,
+      },
       { path: "/ProteinAssay/files", element: <ProteinAssayFileSelection /> },
       { path: "/MTT/calculations", element: <MTTCalculations /> },
       {

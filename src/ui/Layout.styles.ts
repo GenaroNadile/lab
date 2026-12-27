@@ -40,11 +40,20 @@ const tabColors = {
 export type TabColor = keyof typeof tabColors;
 
 export const styles = {
-  nav: "flex justify-start self-stretch px-4 pt-3 border-b border-tab-border",
+  nav: "flex justify-start self-stretch px-4 pt-3 border-b border-tab-border print:hidden",
 
   tabList: "flex",
 
-  /** The open tab's page. accent: its checkboxes take the tab's color too */
+  exportButton: [
+    "ml-auto mb-2 self-center inline-flex size-9 items-center justify-center",
+    "rounded-full border border-tab-border bg-tab text-tab-text hover:bg-tab-hover",
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tab-focus",
+    "disabled:cursor-wait disabled:opacity-50 print:hidden",
+  ].join(" "),
+
+  /** The PDF icon inside it, in the button's text color */
+  exportButtonIcon: "size-5 bg-current",
+
   page: "accent-tab-focus",
 
   tabColors,

@@ -7,3 +7,6 @@ import createPlotlyComponent from "react-plotly.js/factory";
 const Plot = createPlotlyComponent(Plotly);
 
 export default Plot;
+
+/** Plotly itself, for redrawing charts already on the page (see print.ts) */
+export { Plotly };

@@ -33,6 +33,7 @@ const ProteinAssayCalculations = () => {
       {/* key: another assay starts over, with its own units and fit */}
       <PlateAnalysis
         key={assay.id}
+        title={`Colorimétricos: ${assay.name}`}
         initialPlate={initialPlate}
         curveOptions={assay.curve}
       />

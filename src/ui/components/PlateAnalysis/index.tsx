@@ -14,15 +14,18 @@ import type {
   Well,
 } from "./types";
 import { PlatePreview } from "../PlateFiles/PlatePreview";
-import { emptyLabelsPlate, emptyPlate } from "../PlateFiles/parsing/cells";
+import { emptyLabelsPlate } from "../PlateFiles/parsing/cells";
 
 type Props = {
+  /** The experiment's name, shown above the plate in the PDF */
+  title?: string;
   initialPlate: Plate;
   curveOptions?: CurveOptions;
   showValuesMinusBlanks?: boolean;
 };
 
 export const PlateAnalysis = ({
+  title,
   initialPlate,
   curveOptions,
   showValuesMinusBlanks,
@@ -119,22 +122,28 @@ export const PlateAnalysis = ({
 
   return (
     <div className={styles.container}>
-      <PlateTable
-        plate={plate}
-        isBlank={isBlank}
-        isStandard={isStandard}
-        onWellChange={(well, input) =>
-          setPlate((prev) => withWell(prev, well, input))
-        }
-        onWellContextMenu={openMenu}
-        onColumnContextMenu={openColumnMenu}
-        labels={labelsPlate}
-        setLabels={setLabelsPlate}
-      />
+      <section className={styles.plateValues}>
+        {title && <h1 className={styles.experimentTitle}>{title}</h1>}
+        <h2>Valores</h2>
+        <PlateTable
+          plate={plate}
+          isBlank={isBlank}
+          isStandard={isStandard}
+          onWellChange={(well, input) =>
+            setPlate((prev) => withWell(prev, well, input))
+          }
+          onWellContextMenu={openMenu}
+          onColumnContextMenu={openColumnMenu}
+          labels={labelsPlate}
+          setLabels={setLabelsPlate}
+        />
+      </section>
       <ValuesSummary values={blanksValues} />
       <section className={styles.platePreview}>
         <h2>Valores - Blancos</h2>
-        {showValuesMinusBlanks && <PlatePreview plate={plateMinusBlanks} labels={labelsPlate} />}
+        {showValuesMinusBlanks && (
+          <PlatePreview plate={plateMinusBlanks} labels={labelsPlate} />
+        )}
       </section>
       <StandardCurve
         standards={standards}

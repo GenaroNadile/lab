@@ -94,7 +94,7 @@ export const SampleConcentrations = ({
   };
 
   return (
-    <>
+    <div className={styles.samples}>
       <h3 className={styles.curveHint}>
         {withUnit(perGram ? "Contenido de las muestras" : "Concentración de las muestras", resultUnit)}
       </h3>
@@ -175,6 +175,6 @@ export const SampleConcentrations = ({
         {unit && ` ${unit}`}), extrapolado, o sin concentración válida (—). Conviene
         diluir y repetir esas muestras.
       </p>
-    </>
+    </div>
   );
 };

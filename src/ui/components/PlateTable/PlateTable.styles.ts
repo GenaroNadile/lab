@@ -35,7 +35,7 @@ export const styles = {
 
   /** Top-left cell: a header whose width sets the row-letter column's width.
    *  px-1 leaves room inside it for the 32px tag button */
-  corner: twMerge(header, "w-10 px-1"),
+  corner: twMerge(header, "w-10 px-1 print:hidden"),
 
   /** One well: just the border, the input fills it */
   well,

@@ -4,7 +4,7 @@ export const styles = {
    *  ::backdrop: black at 60%, so the page still shows through */
   dialog: [
     "m-auto max-h-[90vh] max-w-[90vw] overflow-visible bg-transparent p-0",
-    "backdrop:bg-black/60",
+    "backdrop:bg-black/60 print:hidden",
   ].join(" "),
 
   /** The box around the content. text-left overrides the centered text

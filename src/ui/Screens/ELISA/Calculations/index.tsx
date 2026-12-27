@@ -15,7 +15,13 @@ const ELISA = () => {
     () => fromFiles?.plate ?? createEmptyPlate(),
   );
 
-  return <PlateAnalysis initialPlate={initialPlate} showValuesMinusBlanks />;
+  return (
+    <PlateAnalysis
+      title="ELISA 96"
+      initialPlate={initialPlate}
+      showValuesMinusBlanks
+    />
+  );
 };
 
 export default ELISA;

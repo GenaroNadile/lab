@@ -1,10 +1,15 @@
 import { twMerge } from "tailwind-merge";
 import { styles as plateStyles } from "../PlateTable/PlateTable.styles";
-import { PlatePreview } from "../PlateFiles/PlatePreview";
 
 export const styles = {
-  /** Space around the plate (a table can't take padding with border-collapse) */
-  container: "p-2",
+  /** Space around the plate (a table can't take padding with border-collapse).
+   *  print: no table is split across two pages of the PDF, and no heading is
+   *  left at the bottom of a page, apart from what it titles */
+  container: [
+    "p-2",
+    "print:[&_table]:break-inside-avoid",
+    "print:[&_h1]:break-after-avoid print:[&_h2]:break-after-avoid print:[&_h3]:break-after-avoid",
+  ].join(" "),
 
   /** Shared with PlateTable, so the other tables here match it */
   plate: plateStyles.plate,
@@ -22,7 +27,8 @@ export const styles = {
   standards: "mt-6 mb-8 text-left",
 
   /** Row of options above the curve: fit type and log scale */
-  chartOptions: "mt-4 mb-1 flex flex-wrap items-center gap-x-6 gap-y-2",
+  chartOptions:
+    "mt-4 mb-1 flex flex-wrap items-center gap-x-6 gap-y-2 print:hidden",
 
   /** One option: its control next to its text */
   chartOption: "flex items-center gap-2 text-sm text-heading",
@@ -34,8 +40,12 @@ export const styles = {
   /** Subheadings and messages in the calibration curve section */
   curveHint: "mt-4",
 
+  /** The samples' concentrations: title, fields, plate and legend, kept on
+   *  one page of the PDF */
+  samples: "print:break-inside-avoid",
+
   /** Calculator below the curve, set apart by a line */
-  calculator: "mt-6 pt-4 border-t border-tab-border",
+  calculator: "mt-6 pt-4 border-t border-tab-border print:hidden",
 
   /** One calculator line: label, input, arrow, result and any warning */
   calculatorRow:
@@ -84,4 +94,10 @@ export const styles = {
   summaryCell: "px-3 py-1.5 border border-tab-border text-heading",
 
   platePreview: "mt-6 text-left",
+
+  plateValues: "text-left",
+
+  experimentTitle: "text-center hidden print:block",
+
+  graph: "print:break-inside-avoid [&_p]:hidden print:[&_p]:block",
 };
