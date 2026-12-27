@@ -46,6 +46,15 @@ export const styles = {
   /** A well filled with PBS: the same yellow as PlateTable's */
   platePbsWell: twMerge(plateWell, "bg-yellow-200 dark:bg-yellow-800/50"),
 
+  /** A well with a label: relative, to place the label at its top, and its
+   *  value moved down, clear of the label */
+  labeledPlateWell: twMerge(plateWell, "relative pt-3"),
+
+  labeledPlatePbsWell: twMerge(
+    plateWell,
+    "relative pt-3 bg-yellow-200 dark:bg-yellow-800/50",
+  ),
+
   /** One file slot */
   card: "flex min-w-0 flex-col gap-3 p-4 rounded-md border border-tab-border",
 

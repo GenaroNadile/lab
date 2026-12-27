@@ -16,6 +16,7 @@ import { CurveCalculator } from "./CurveCalculator";
 import { standardCurvePoints, standardReadings } from "./curvePoints";
 import { styles } from "./PlateAnalysis.styles";
 import { SampleConcentrations } from "./SampleConcentrations";
+import type { LabelsPlate } from "../PlateTable/plate";
 import type { CurveOptions, Plate, SampleInputs, Standard, Well } from "./types";
 
 const DEFAULT_FIT_MODELS: FitModel[] = ["linear", "loglog", "4pl"];
@@ -29,6 +30,8 @@ type Props = {
   isSample: (well: Well) => boolean;
   /** A standard's concentration input changed: raw text, "" when cleared */
   onConcentrationChange: (well: Well, input: string) => void;
+  /** A label per well, shown in the samples' concentrations table */
+  labels?: LabelsPlate;
 } & CurveOptions;
 
 /** The standards and their concentrations, the calibration curve fitted to
@@ -39,6 +42,7 @@ export const StandardCurve = ({
   blanksAverage,
   isSample,
   onConcentrationChange,
+  labels,
   fitModels = DEFAULT_FIT_MODELS,
   units = [],
   withDilution = false,
@@ -315,6 +319,7 @@ export const StandardCurve = ({
                 unit={unit}
                 inputs={sampleInputs}
                 onInputsChange={setSampleInputs}
+                labels={labels}
                 withDilution={withDilution}
                 withPerGram={withPerGram}
               />

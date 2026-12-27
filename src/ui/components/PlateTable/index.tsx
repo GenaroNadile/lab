@@ -1,6 +1,23 @@
-import { useRef, useState, type KeyboardEvent } from "react";
-import { COLUMNS, ROWS, type Plate, type Well } from "./plate";
+import {
+  useRef,
+  useState,
+  type Dispatch,
+  type KeyboardEvent,
+  type SetStateAction,
+} from "react";
+import {
+  COLUMNS,
+  ROWS,
+  type LabelsPlate,
+  type Plate,
+  type Well,
+} from "./plate";
+import { emptyLabelsPlate } from "../PlateFiles/parsing/cells";
 import { styles } from "./PlateTable.styles";
+import { Modal } from "../Modal";
+import { PlateDots } from "./PlateDots";
+import { Icon } from "../Icon";
+import tagIcon from "../../assets/tag.svg";
 
 type Props = {
   plate: Plate;
@@ -18,6 +35,10 @@ type Props = {
   /** A column header was right-clicked at (x, y): col is an index into COLUMNS */
   onColumnContextMenu?: (col: number, x: number, y: number) => void;
   average?: number;
+  /** A label per well, null while a well has none. Empty when left out */
+  labels?: LabelsPlate;
+  /** Sets the labels: a new plate of labels, or a function of the current one */
+  setLabels?: Dispatch<SetStateAction<LabelsPlate>>;
 };
 
 /** The 96-well plate: one number input per well */
@@ -31,12 +52,17 @@ export const PlateTable = ({
   onWellContextMenu,
   onColumnContextMenu,
   average,
+  labels = emptyLabelsPlate(),
+  setLabels,
 }: Props) => {
   /** The input elements, same shape as the plate: inputs.current[row][col] */
   const inputs = useRef<(HTMLInputElement | null)[][]>([]);
 
   /** The well being typed in: it shows the raw value, the rest show value - average */
   const [editing, setEditing] = useState<Well | null>(null);
+
+  /** Whether the dots view of the plate is open */
+  const [showDots, setShowDots] = useState(false);
 
   /** What a well's input shows */
   const displayValue = (value: number | null, isEditing: boolean) => {
@@ -73,90 +99,130 @@ export const PlateTable = ({
   };
 
   return (
-    <table className={styles.plate}>
-      <thead>
-        <tr>
-          <th aria-label="Fila" className={styles.corner} />
-          {COLUMNS.map((col, c) => (
-            <th
-              key={col}
-              scope="col"
-              className={onColumnContextMenu ? styles.columnHeader : styles.header}
-              title={
-                onColumnContextMenu
-                  ? "Clic derecho: marcar la columna como estándares"
-                  : undefined
-              }
-              onContextMenu={
-                onColumnContextMenu
-                  ? (e) => {
-                      e.preventDefault();
-                      onColumnContextMenu(c, e.clientX, e.clientY);
-                    }
-                  : undefined
-              }
-            >
-              {col}
+    <>
+      <Modal
+        open={showDots}
+        onClose={() => setShowDots(false)}
+        title="Etiquetas"
+      >
+        <PlateDots labels={labels} setLabels={setLabels} />
+      </Modal>
+      <table className={styles.plate}>
+        <thead>
+          <tr>
+            {/* The corner has no header of its own: it holds the button that
+                opens the dots view, to label the wells */}
+            <th aria-label="Fila" className={styles.corner}>
+              <button
+                type="button"
+                aria-label="Etiquetar tabla"
+                title="Etiquetar tabla"
+                className={styles.dotsButton}
+                onClick={() => setShowDots(true)}
+              >
+                <Icon src={tagIcon} className={styles.dotsButtonIcon} />
+              </button>
             </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {ROWS.map((row, r) => (
-          <tr key={row}>
-            <th scope="row" className={styles.header}>
-              {row}
-            </th>
-            {COLUMNS.map((col, c) => {
-              const well = { row: r, col: c };
-              const isEditing = editing?.row === r && editing?.col === c;
-              return (
-                <td
-                  key={col}
-                  className={
-                    isBlank(well)
-                      ? styles.blankWell
-                      : isStandard?.(well)
-                        ? styles.standardWell
-                        : isControl?.(well)
-                          ? styles.controlWell
-                          : isPbs?.(well)
-                            ? styles.pbsWell
-                            : styles.well
-                  }
-                  onContextMenu={
-                    onWellContextMenu
-                      ? (e) => {
-                          e.preventDefault();
-                          onWellContextMenu(well, e.clientX, e.clientY);
-                        }
-                      : undefined
-                  }
-                >
-                  <input
-                    ref={(el) => {
-                      (inputs.current[r] ??= [])[c] = el;
-                    }}
-                    onKeyDown={(e) => onKeyDown(e, well)}
-                    type="number"
-                    step="any"
-                    aria-label={
-                      average !== undefined
-                        ? `Pocillo ${row}${col} - ${average}`
-                        : `Pocillo ${row}${col}`
-                    }
-                    className={styles.wellInput}
-                    value={displayValue(plate[r][c], isEditing)}
-                    onFocus={() => setEditing(well)}
-                    onBlur={() => setEditing(null)}
-                    onChange={(e) => onWellChange(well, e.target.value)}
-                  />
-                </td>
-              );
-            })}
+            {COLUMNS.map((col, c) => (
+              <th
+                key={col}
+                scope="col"
+                className={
+                  onColumnContextMenu ? styles.columnHeader : styles.header
+                }
+                title={
+                  onColumnContextMenu
+                    ? "Clic derecho: marcar la columna como estándares"
+                    : undefined
+                }
+                onContextMenu={
+                  onColumnContextMenu
+                    ? (e) => {
+                        e.preventDefault();
+                        onColumnContextMenu(c, e.clientX, e.clientY);
+                      }
+                    : undefined
+                }
+              >
+                {col}
+              </th>
+            ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {ROWS.map((row, r) => (
+            <tr key={row}>
+              <th scope="row" className={styles.header}>
+                {row}
+              </th>
+              {COLUMNS.map((col, c) => {
+                const well = { row: r, col: c };
+                const isEditing = editing?.row === r && editing?.col === c;
+                return (
+                  <td
+                    key={col}
+                    // The full label after a moment's hover, since a long one
+                    // is cut short. On the cell, not the label: the label lets
+                    // the mouse through to the input, so it gets no hover
+                    title={labels[r][c] ?? undefined}
+                    className={
+                      isBlank(well)
+                        ? styles.blankWell
+                        : isStandard?.(well)
+                          ? styles.standardWell
+                          : isControl?.(well)
+                            ? styles.controlWell
+                            : isPbs?.(well)
+                              ? styles.pbsWell
+                              : styles.well
+                    }
+                    onContextMenu={
+                      onWellContextMenu
+                        ? (e) => {
+                            e.preventDefault();
+                            onWellContextMenu(well, e.clientX, e.clientY);
+                          }
+                        : undefined
+                    }
+                  >
+                    {labels[r][c] !== null && (
+                      // aria-hidden: the input's label already says it
+                      <span aria-hidden="true" className={styles.wellLabel}>
+                        {labels[r][c]}
+                      </span>
+                    )}
+                    <input
+                      ref={(el) => {
+                        (inputs.current[r] ??= [])[c] = el;
+                      }}
+                      onKeyDown={(e) => onKeyDown(e, well)}
+                      type="number"
+                      step="any"
+                      aria-label={[
+                        average !== undefined
+                          ? `Pocillo ${row}${col} - ${average}`
+                          : `Pocillo ${row}${col}`,
+                        labels[r][c],
+                      ]
+                        .filter(Boolean)
+                        .join(", ")}
+                      className={
+                        labels[r][c] !== null
+                          ? styles.labeledWellInput
+                          : styles.wellInput
+                      }
+                      value={displayValue(plate[r][c], isEditing)}
+                      onFocus={() => setEditing(well)}
+                      onBlur={() => setEditing(null)}
+                      onChange={(e) => onWellChange(well, e.target.value)}
+                    />
+                  </td>
+                );
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </>
   );
 };

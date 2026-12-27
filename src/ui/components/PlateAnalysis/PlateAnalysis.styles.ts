@@ -1,5 +1,6 @@
 import { twMerge } from "tailwind-merge";
 import { styles as plateStyles } from "../PlateTable/PlateTable.styles";
+import { PlatePreview } from "../PlateFiles/PlatePreview";
 
 export const styles = {
   /** Space around the plate (a table can't take padding with border-collapse) */
@@ -11,6 +12,7 @@ export const styles = {
   corner: plateStyles.corner,
   well: plateStyles.well,
   wellInput: plateStyles.wellInput,
+  wellLabel: plateStyles.wellLabel,
 
   /** Blanks summary below the plate. text-left overrides the centered text
    *  everything inherits from #root */
@@ -36,7 +38,8 @@ export const styles = {
   calculator: "mt-6 pt-4 border-t border-tab-border",
 
   /** One calculator line: label, input, arrow, result and any warning */
-  calculatorRow: "mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-heading",
+  calculatorRow:
+    "mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-heading",
 
   calculatorInput: [
     "w-32 rounded border border-tab-border bg-page px-2 py-1 text-right text-heading",
@@ -48,16 +51,21 @@ export const styles = {
   calculatorResult: "font-semibold",
 
   /** Out of range or no result: amber, like the samples plate */
-  calculatorWarning: "rounded px-2 py-0.5 bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200",
+  calculatorWarning:
+    "rounded px-2 py-0.5 bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200",
 
   /** Warning about the fitted curve: amber, on its own line */
-  fitWarning: "mt-3 rounded px-3 py-2 text-sm bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200",
+  fitWarning:
+    "mt-3 rounded px-3 py-2 text-sm bg-amber-100 text-amber-900 dark:bg-amber-900/40 dark:text-amber-200",
 
   /** Small explanatory text: the 4PL formula, the samples legend */
   legend: "mt-1 text-sm text-heading/70",
 
   /** A sample's interpolated concentration (read-only, same size as an input well) */
-  resultWell: twMerge(plateStyles.well, "h-11 text-center text-sm text-heading"),
+  resultWell: twMerge(
+    plateStyles.well,
+    "h-11 text-center text-sm text-heading",
+  ),
 
   /** A concentration outside the standards' range, or none: amber */
   outOfRangeWell: twMerge(
@@ -74,4 +82,6 @@ export const styles = {
 
   /** Its values */
   summaryCell: "px-3 py-1.5 border border-tab-border text-heading",
+
+  platePreview: "mt-6 text-left",
 };

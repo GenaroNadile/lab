@@ -1,4 +1,6 @@
 import { useId } from "react";
+import { twMerge } from "tailwind-merge";
+import type { LabelsPlate } from "../PlateTable/plate";
 import { COLUMNS, formatNumber, ROWS, withUnit } from "./constants";
 import { styles } from "./PlateAnalysis.styles";
 import type { CalibrationFit } from "./calibration";
@@ -17,6 +19,9 @@ type Props = {
   unit?: string;
   inputs: SampleInputs;
   onInputsChange: (inputs: SampleInputs) => void;
+  /** A label per well, shown small at the top of the well as in PlateTable.
+   *  None when left out */
+  labels?: LabelsPlate;
 } & Pick<CurveOptions, "withDilution" | "withPerGram">;
 
 /** Each sample well's concentration, read off the calibration curve */
@@ -29,6 +34,7 @@ export const SampleConcentrations = ({
   unit,
   inputs,
   onInputsChange,
+  labels,
   withDilution = false,
   withPerGram = false,
 }: Props) => {
@@ -140,8 +146,21 @@ export const SampleConcentrations = ({
               </th>
               {COLUMNS.map((col, c) => {
                 const { text, className, title } = cell({ row: r, col: c });
+                const label = labels?.[r][c] ?? null;
                 return (
-                  <td key={col} className={className} title={title}>
+                  <td
+                    key={col}
+                    // The value moves down, clear of the label
+                    className={label !== null ? twMerge(className, "pt-3") : className}
+                    // The full label on hover (a long one is cut short), and
+                    // then why the well is amber, if it is
+                    title={[label, title].filter(Boolean).join("\n") || undefined}
+                  >
+                    {label !== null && (
+                      <span aria-hidden="true" className={styles.wellLabel}>
+                        {label}
+                      </span>
+                    )}
                     {text}
                   </td>
                 );

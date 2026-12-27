@@ -2,7 +2,10 @@ import { useState } from "react";
 import { useLocation } from "react-router";
 import { PlateAnalysis } from "../../../components/PlateAnalysis";
 import type { CalculationsState } from "../../../components/PlateAnalysis/types";
-import { createEmptyPlate, type Plate } from "../../../components/PlateTable/plate";
+import {
+  createEmptyPlate,
+  type Plate,
+} from "../../../components/PlateTable/plate";
 
 const ELISA = () => {
   // Plate read from the files screen's "Calcular" link; null when this
@@ -12,7 +15,7 @@ const ELISA = () => {
     () => fromFiles?.plate ?? createEmptyPlate(),
   );
 
-  return <PlateAnalysis initialPlate={initialPlate} />;
+  return <PlateAnalysis initialPlate={initialPlate} showValuesMinusBlanks />;
 };
 
 export default ELISA;

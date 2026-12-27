@@ -7,16 +7,25 @@ export const COLUMNS = Array.from({ length: 12 }, (_, i) => i + 1);
 /** One value per well: plate[row][column], null while the well is empty */
 export type Plate = (number | null)[][];
 
+/** One value per well: plate[row][column], null while the well is not labeled */
+export type LabelsPlate = (string | null)[][];
+
 /** A well's position: indexes into ROWS (0 = A) and COLUMNS (0 = 1) */
 export type Well = { row: number; col: number };
 
 /** Whether two positions are the same well */
-export const isSameWell = (a: Well, b: Well) => a.row === b.row && a.col === b.col;
+export const isSameWell = (a: Well, b: Well) =>
+  a.row === b.row && a.col === b.col;
 
-export const createEmptyPlate = (): Plate => ROWS.map(() => COLUMNS.map(() => null));
+export const createEmptyPlate = (): Plate =>
+  ROWS.map(() => COLUMNS.map(() => null));
 
 /** A copy of the plate with one well changed to what was typed ("" empties it) */
-export const withWell = (plate: Plate, { row, col }: Well, input: string): Plate =>
+export const withWell = (
+  plate: Plate,
+  { row, col }: Well,
+  input: string,
+): Plate =>
   plate.map((values, r) =>
     r !== row
       ? values

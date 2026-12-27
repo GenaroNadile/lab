@@ -1,4 +1,4 @@
-import type { Plate } from "../../PlateTable/plate";
+import type { Plate, LabelsPlate } from "../../PlateTable/plate";
 
 /** One cell as it comes out of the file: numbers stay numbers, empty cells are null */
 export type Cell = string | number | boolean | null;
@@ -18,7 +18,10 @@ export const text = (cell: Cell | undefined): string =>
 export const toNumber = (cell: Cell | undefined): number | null => {
   if (typeof cell === "number") return Number.isFinite(cell) ? cell : null;
   const value = text(cell);
-  if (value === "" || !/^[-+]?(\d+([.,]\d*)?|[.,]\d+)(e[-+]?\d+)?$/i.test(value))
+  if (
+    value === "" ||
+    !/^[-+]?(\d+([.,]\d*)?|[.,]\d+)(e[-+]?\d+)?$/i.test(value)
+  )
     return null;
   return Number(value.replace(",", "."));
 };
@@ -47,6 +50,10 @@ export const rowLetter = (cell: Cell | undefined): number | null => {
 /** An empty 8 × 12 plate */
 export const emptyPlate = (): Plate =>
   Array.from({ length: 8 }, () => Array<number | null>(12).fill(null));
+
+/** An empty 8 × 12 plate */
+export const emptyLabelsPlate = (): LabelsPlate =>
+  Array.from({ length: 8 }, () => Array<string | null>(12).fill(null));
 
 export const countValues = (plate: Plate) =>
   plate.flat().filter((value) => value !== null).length;

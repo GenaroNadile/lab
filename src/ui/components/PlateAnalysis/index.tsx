@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { PlateTable } from "../PlateTable";
-import { isSameWell, withWell } from "../PlateTable/plate";
+import { isSameWell, withWell, type LabelsPlate } from "../PlateTable/plate";
 import { ValuesSummary } from "./ValuesSummary";
 import type { OpenMenu } from "../PlateMenu";
 import { PlateMenu } from "../PlateMenu";
@@ -13,18 +13,23 @@ import type {
   Standard,
   Well,
 } from "./types";
+import { PlatePreview } from "../PlateFiles/PlatePreview";
+import { emptyLabelsPlate, emptyPlate } from "../PlateFiles/parsing/cells";
 
 type Props = {
-  /** The plate to start from; it is edited here afterwards */
   initialPlate: Plate;
-  /** What the calibration curve and the samples show */
   curveOptions?: CurveOptions;
+  showValuesMinusBlanks?: boolean;
 };
 
-/** One plate's whole analysis: its wells, marked as blanks, standards or
- *  samples, the calibration curve and the samples' concentrations */
-export const PlateAnalysis = ({ initialPlate, curveOptions }: Props) => {
+export const PlateAnalysis = ({
+  initialPlate,
+  curveOptions,
+  showValuesMinusBlanks,
+}: Props) => {
   const [plate, setPlate] = useState<Plate>(initialPlate);
+  const [labelsPlate, setLabelsPlate] =
+    useState<LabelsPlate>(emptyLabelsPlate());
   const [blanks, setBlanks] = useState<Well[]>([]);
   const [standards, setStandards] = useState<Standard[]>([]);
   const [menu, setMenu] = useState<OpenMenu | null>(null);
@@ -106,6 +111,12 @@ export const PlateAnalysis = ({ initialPlate, curveOptions }: Props) => {
   const blanksAverage =
     typeof blanksValues?.average !== "string" ? blanksValues?.average || 0 : 0;
 
+  const plateMinusBlanks = useMemo(() => {
+    return plate.map((row) =>
+      row.map((value) => (value ? value - blanksAverage : value)),
+    );
+  }, [plate, blanksAverage]);
+
   return (
     <div className={styles.container}>
       <PlateTable
@@ -117,14 +128,21 @@ export const PlateAnalysis = ({ initialPlate, curveOptions }: Props) => {
         }
         onWellContextMenu={openMenu}
         onColumnContextMenu={openColumnMenu}
+        labels={labelsPlate}
+        setLabels={setLabelsPlate}
       />
       <ValuesSummary values={blanksValues} />
+      <section className={styles.platePreview}>
+        <h2>Valores - Blancos</h2>
+        {showValuesMinusBlanks && <PlatePreview plate={plateMinusBlanks} labels={labelsPlate} />}
+      </section>
       <StandardCurve
         standards={standards}
         plate={plate}
         blanksAverage={blanksAverage}
         isSample={(well) => !isBlank(well) && !isStandard(well)}
         onConcentrationChange={setConcentration}
+        labels={labelsPlate}
         {...curveOptions}
       />
       {menu && (
