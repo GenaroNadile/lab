@@ -161,7 +161,7 @@ const MTTCalculations = () => {
           setMenu({ x, y, well })
         }
       />
-      <ValuesSummary values={viabilityValues.blanks} />
+      <ValuesSummary values={viabilityValues.blanks} title="Blancos" />
       <ValuesSummary values={viabilityValues.controls} title="Control" />
       <h3 className={styles.subtitle}>Concentraciones</h3>
       <PlateTable

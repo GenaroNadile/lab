@@ -11,7 +11,7 @@ type Props = {
 export const ValuesSummary = ({ values, title }: Props) => {
   return (
     <section className={styles.blanks}>
-      <h2>{title || "Blancos"}</h2>
+      <h2>{title}</h2>
       {values !== null ? (
         <table className={styles.summaryTable}>
           <thead>

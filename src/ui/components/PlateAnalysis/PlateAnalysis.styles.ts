@@ -23,6 +23,8 @@ export const styles = {
    *  everything inherits from #root */
   blanks: "mt-6 text-left",
 
+  blanksAverage: "mt-6 text-left",
+
   /** Standard curve section below the blanks summary */
   standards: "mt-6 mb-8 text-left",
 

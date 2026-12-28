@@ -69,6 +69,7 @@ export const StandardCurve = ({
 
   const logX = model === "loglog" || (model === "4pl" && logX4pl);
   const logY = model === "loglog";
+  const isCurved = model === "4pl" || model === "quadratic";
 
   // Listed in the order the plate is read: down each column, A to H
   const sortedStandards = useMemo(
@@ -265,7 +266,7 @@ export const StandardCurve = ({
                   onChange={(e) => setShowCurve(e.target.checked)}
                 />
                 Mostrar{" "}
-                {model === "4pl" || model === "quadratic" ? "curva" : "recta"}
+                {isCurved ? "curva" : "recta"}
               </label>
             )}
           </div>
@@ -326,6 +327,31 @@ export const StandardCurve = ({
                         {fit.r2.toFixed(4)}
                       </td>
                     </tr>
+                  </tbody>
+                </table>
+                <table className={styles.summaryTable}>
+                  <tbody>
+                    {[
+                      {
+                        label: `Ecuación de la ${isCurved ? "curva" : "recta"}`,
+                        equation: fit.equation("x", "y"),
+                      },
+                      {
+                        label: "Ecuación de absorbancia",
+                        equation: fit.equation("CONC", "ABS"),
+                      },
+                      {
+                        label: "Despeje concentración",
+                        equation: fit.solvedEquation("CONC", "ABS"),
+                      },
+                    ].map(({ label, equation }) => (
+                      <tr key={label}>
+                        <th scope="row" className={styles.summaryHeader}>
+                          {label}
+                        </th>
+                        <td className={styles.summaryCell}>{equation}</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
                 {fit.warning && (

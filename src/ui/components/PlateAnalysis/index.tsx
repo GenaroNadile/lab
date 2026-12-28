@@ -1,18 +1,11 @@
 import { useCallback, useMemo, useState } from "react";
 import { PlateTable } from "../PlateTable";
 import { isSameWell, withWell, type LabelsPlate } from "../PlateTable/plate";
-import { ValuesSummary } from "./ValuesSummary";
 import type { OpenMenu } from "../PlateMenu";
 import { PlateMenu } from "../PlateMenu";
 import { styles } from "./PlateAnalysis.styles";
 import { StandardCurve } from "./StandardCurve";
-import type {
-  SummaryValues,
-  CurveOptions,
-  Plate,
-  Standard,
-  Well,
-} from "./types";
+import type { CurveOptions, Plate, Standard, Well } from "./types";
 import { PlatePreview } from "../PlateFiles/PlatePreview";
 import { emptyLabelsPlate } from "../PlateFiles/parsing/cells";
 
@@ -39,7 +32,7 @@ export const PlateAnalysis = ({
 
   const isBlank = (well: Well) => blanks.some((b) => isSameWell(b, well));
 
-  const blanksValues = useMemo<SummaryValues | null>(() => {
+  const blanksAverage = useMemo<number | "N/A" | null>(() => {
     const values = blanks.map(({ row, col }) => plate[row][col]);
 
     if (!values.every((value) => value !== null)) {
@@ -47,14 +40,10 @@ export const PlateAnalysis = ({
     }
 
     if (values.length === 0) {
-      return { average: "N/A", max: "N/A", min: "N/A" };
+      return "N/A";
     }
 
-    return {
-      average: values.reduce((acc, value) => acc + value, 0) / values.length,
-      max: Math.max(...values),
-      min: Math.min(...values),
-    };
+    return values.reduce((acc, value) => acc + value, 0) / values.length;
   }, [blanks, plate]);
 
   const isStandard = (well: Well) =>
@@ -113,15 +102,14 @@ export const PlateAnalysis = ({
 
   const closeMenu = useCallback(() => setMenu(null), []);
 
-  /** The blanks average, or 0 while there is none to subtract */
-  const blanksAverage =
-    typeof blanksValues?.average !== "string" ? blanksValues?.average || 0 : 0;
+  const blanksValue =
+    blanksAverage !== "N/A" && blanksAverage !== null ? blanksAverage : 0;
 
   const plateMinusBlanks = useMemo(() => {
     return plate.map((row) =>
-      row.map((value) => (value ? value - blanksAverage : value)),
+      row.map((value) => (value ? value - blanksValue : value)),
     );
-  }, [plate, blanksAverage]);
+  }, [plate, blanksValue]);
 
   return (
     <div className={styles.container}>
@@ -142,7 +130,11 @@ export const PlateAnalysis = ({
           setLabels={setLabelsPlate}
         />
       </section>
-      <ValuesSummary values={blanksValues} />
+      <section className={styles.blanks}>
+        <h2 className={styles.blanksAverage}>
+          Promedio Blancos: {blanksAverage ?? "Seleccioná celdas con valores"}
+        </h2>
+      </section>
       <section className={styles.platePreview}>
         <h2>Valores - Blancos</h2>
         {showValuesMinusBlanks && (
@@ -152,7 +144,7 @@ export const PlateAnalysis = ({
       <StandardCurve
         standards={standards}
         plate={plate}
-        blanksAverage={blanksAverage}
+        blanksAverage={blanksValue}
         isSample={(well) => !isBlank(well) && !isStandard(well)}
         onConcentrationChange={setConcentration}
         labels={labelsPlate}

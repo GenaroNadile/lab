@@ -1,4 +1,5 @@
 import { fitFourPL, fourPL, inverseFourPL, type Reading } from "./fourPL";
+import { formatNumber } from "./constants";
 
 /** How the calibration curve is fitted to the standards:
  *  linear: straight line, absorbance vs concentration
@@ -34,9 +35,23 @@ export type CalibrationFit = {
   /** The equation, and its parameters as shown to the user */
   formula: string;
   params: { label: string; value: number }[];
+  /** The equation with the fitted numbers, naming the concentration x and the
+   *  absorbance y: equation("x", "y") → "y = 0.5·x + 0.02" */
+  equation: (x: string, y: string) => string;
+  /** The same equation solved for the concentration x */
+  solvedEquation: (x: string, y: string) => string;
   /** Something about the curve the user should know before trusting it */
   warning?: string;
 };
+
+/** A number inside an equation, with a real minus sign */
+const num = (n: number) => formatNumber(n).replaceAll("-", "−");
+
+/** A number after an operator: in parentheses when negative */
+const factor = (n: number) => (n < 0 ? `(${num(n)})` : num(n));
+
+/** A number added to what comes before it: " + 2" or " − 2" */
+const plus = (n: number) => (n < 0 ? ` − ${num(-n)}` : ` + ${num(n)}`);
 
 /** Least-squares straight line y = m·x + b, or null when every x is equal */
 const linearRegression = (points: { x: number; y: number }[]) => {
@@ -143,6 +158,8 @@ export const fitCalibration = (
         { label: "m (pendiente)", value: m },
         { label: "b (ordenada al origen)", value: b },
       ],
+      equation: (x, y) => `${y} = ${num(m)}·${x}${plus(b)}`,
+      solvedEquation: (x, y) => `${x} = (${y}${plus(-b)}) / ${factor(m)}`,
     };
   }
 
@@ -172,6 +189,15 @@ export const fitCalibration = (
         { label: "b (pendiente inicial)", value: b },
         { label: "c (ordenada al origen)", value: c },
       ],
+      equation: (x, y) => `${y} = ${num(a)}·${x}²${plus(b)}·${x}${plus(c)}`,
+      // The same two forms as inverseQuadratic, for the same reason
+      solvedEquation: (x, y) => {
+        const root = `√(${factor(b)}² − 4·${factor(a)}·(${num(c)} − ${y}))`;
+        const sign = direction > 0 ? "+" : "−";
+        return b * direction > 0
+          ? `${x} = 2·(${y}${plus(-c)}) / (${num(b)} ${sign} ${root})`
+          : `${x} = (${num(-b)} ${sign} ${root}) / (2·${factor(a)})`;
+      },
       warning:
         vertex > min && vertex < max
           ? "La parábola cambia de sentido dentro del rango de los estándares: cerca de ese punto las concentraciones no son confiables. Revisá los estándares o probá otro ajuste."
@@ -196,6 +222,9 @@ export const fitCalibration = (
         { label: "m (pendiente)", value: m },
         { label: "b (ordenada al origen)", value: b },
       ],
+      equation: (x, y) => `log₁₀ ${y} = ${num(m)}·log₁₀ ${x}${plus(b)}`,
+      solvedEquation: (x, y) =>
+        `${x} = 10^((log₁₀ ${y}${plus(-b)}) / ${factor(m)})`,
     };
   }
 
@@ -216,6 +245,10 @@ export const fitCalibration = (
       { label: "c (punto de inflexión)", value: fit.c },
       { label: "d (meseta superior)", value: fit.d },
     ],
+    equation: (x, y) =>
+      `${y} = ${num(fit.d)} + (${num(fit.a)}${plus(-fit.d)}) / (1 + (${x} / ${num(fit.c)})^${factor(fit.b)})`,
+    solvedEquation: (x, y) =>
+      `${x} = ${num(fit.c)}·((${num(fit.a)}${plus(-fit.d)}) / (${y}${plus(-fit.d)}) − 1)^(1 / ${factor(fit.b)})`,
   };
 };
 
