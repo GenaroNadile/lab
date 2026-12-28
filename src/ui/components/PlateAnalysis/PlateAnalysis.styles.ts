@@ -17,7 +17,6 @@ export const styles = {
   corner: plateStyles.corner,
   well: plateStyles.well,
   wellInput: plateStyles.wellInput,
-  wellLabel: plateStyles.wellLabel,
 
   /** Blanks summary below the plate. text-left overrides the centered text
    *  everything inherits from #root */
@@ -92,8 +91,17 @@ export const styles = {
   summaryHeader:
     "min-w-28 px-3 py-1.5 border border-tab-border bg-tab font-semibold text-tab-text",
 
+  /** Column titles of the samples' averages: narrower, it has more columns */
+  groupsHeader:
+    "px-3 py-1.5 border border-tab-border bg-tab font-semibold text-tab-text",
+
   /** Its values */
   summaryCell: "px-3 py-1.5 border border-tab-border text-heading",
+
+  /** The same, in a row with some replicate out of range: violet, as amber
+   *  marks the wells themselves */
+  outOfRangeCell:
+    "px-3 py-1.5 border border-tab-border bg-violet-100 text-violet-900 dark:bg-violet-900/40 dark:text-violet-200",
 
   platePreview: "mt-6 text-left",
 

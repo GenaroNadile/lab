@@ -11,6 +11,11 @@ export type ReaderGroup = {
 
 export const READERS: ReaderGroup[] = [
   {
+    manufacturer: "Tabla excel o csv",
+    software: "Tabla propia",
+    models: ["Filas A-H y columnas 1-12"],
+  },
+  {
     manufacturer: "Agilent BioTek",
     software: "Gen5",
     models: [
@@ -65,12 +70,7 @@ export const READERS: ReaderGroup[] = [
   {
     manufacturer: "BMG Labtech",
     software: "Control + MARS",
-    models: [
-      "CLARIOstar",
-      "PHERAstar",
-      "FLUOstar Omega",
-      "SPECTROstar Nano",
-    ],
+    models: ["CLARIOstar", "PHERAstar", "FLUOstar Omega", "SPECTROstar Nano"],
   },
   {
     manufacturer: "Revvity (ex PerkinElmer)",
@@ -79,20 +79,7 @@ export const READERS: ReaderGroup[] = [
   },
 ];
 
-/** Not a reader: a table typed or arranged by hand, with a fixed layout
- *  (see parsing/customTable.ts). Listed last in the dropdown. */
-const CUSTOM_TABLE: ReaderGroup = {
-  manufacturer: "Custom table",
-  software: "Tabla propia",
-  models: ["Filas A-H y columnas 1-12"],
-};
-READERS.push(CUSTOM_TABLE);
-
-/** The value stored when a model is picked: unique even if two manufacturers
- *  shared a model name */
 export const readerId = (group: ReaderGroup, model: string) =>
   `${group.manufacturer} — ${model}`;
 
-/** Selecting it reads files with readCustomTable instead of looking for
- *  any reader's format */
-export const CUSTOM_TABLE_ID = readerId(CUSTOM_TABLE, CUSTOM_TABLE.models[0]);
+export const CUSTOM_TABLE_ID = readerId(READERS[0], READERS[0].models[0]);

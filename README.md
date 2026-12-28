@@ -34,6 +34,9 @@ Analyzes a 96-well ELISA plate (rows A–H, columns 1–12): it reads the plate 
 ##### 2. Calculations
 
 - **Plate**: every well can be edited. Right-click a well to mark it as a **blank** or a **standard**. Right-click a column header to mark the whole column (A to H) as standards.
+- **Plate menu**: the button in the plate's top-left corner has two options:
+  - **Etiquetar** (label): create a label, select it and click its wells. Wells with the same label and dilution are **replicates**.
+  - **Establecer diluciones** (set dilutions): a table with an input per well, for each sample's dilution (10 for 1:10, always above 0). Type a factor and click a row or column to apply it to all of its samples. Standards are locked: their concentration is set in the calibration curve. Blanks have a fixed concentration of 0.
 - **Blanks**: shows the average, maximum and minimum of the blank wells. The blanks average is subtracted from every value.
 - **Calibration curve**: enter the known concentration of each standard. The curve can be fitted with one of three models:
   - **Linear**: needs at least 2 concentrations.
@@ -42,7 +45,8 @@ Analyzes a 96-well ELISA plate (rows A–H, columns 1–12): it reads the plate 
 
   The chart shows the mean of each standard with its error bars and the fitted curve. It also shows the equation, its parameters and R².
 - **Calculator**: converts an absorbance (minus the blanks) to a concentration, and a concentration to an absorbance, using the fitted curve.
-- **Sample concentrations**: the concentration of every well that is not a blank or a standard, read from the curve. Values outside the range of the standards are flagged.
+- **Sample concentrations**: the concentration of every well that is not a blank or a standard, read from the curve. It is multiplied by the well's dilution. Values outside the range of the standards are flagged.
+- **Averages per sample**: for each label and dilution, the mean absorbance, and the mean, SD and CV% of its wells' concentrations. Replicates outside the range count in the mean and flag the row; those without a valid concentration are left out.
 
 #### Colorimétricos
 
@@ -64,7 +68,7 @@ Colorimetric assays that read the samples off a curve of known standards. All of
 - **Calculations**: the same as ELISA 96 (blanks, calibration curve, calculator and sample concentrations). The assay comes in the URL (`/ProteinAssay/calculations?assay=bca`) and sets the suggested fit, the units and the fields shown:
   - **Unit**: the one the standards are typed in. It is only a label: changing it converts nothing.
   - **Quadratic** fit: needs at least 3 concentrations. A warning appears if the parabola turns around within the range of the standards.
-  - **Dilution factor**: one for the whole plate (10 for a 1:10 dilution). It multiplies the sample concentrations; the standards' range and the calculator use the concentration in the well.
+  - **General dilution factor**: 10 for a 1:10 dilution. It multiplies the concentrations of the samples without a dilution of their own, which replaces it. The standards' range and the calculator use the concentration in the well.
   - **Extract volume and sample mass** (Folin-Ciocalteu only): give the results per gram of sample.
 
 The assays are listed in `src/ui/Screens/ProteinAssay/assays.ts`.

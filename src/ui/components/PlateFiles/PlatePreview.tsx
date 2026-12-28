@@ -3,9 +3,10 @@ import {
   ROWS,
   type LabelsPlate,
   type Plate,
+  type TagsPlate,
   type Well,
 } from "../PlateTable/plate";
-import { styles as plateTableStyles } from "../PlateTable/PlateTable.styles";
+import { WellTag } from "../PlateTable/WellTag";
 import { styles } from "./styles";
 
 type Props = {
@@ -17,10 +18,12 @@ type Props = {
   /** A label per well, shown small at the top of the well as in PlateTable.
    *  Only shown: they can't be changed here. None when left out */
   labels?: LabelsPlate;
+  /** A dilution or concentration per well, shown next to its label */
+  tags?: TagsPlate;
 };
 
 /** Read-only 8 × 12 plate with the values extracted from a file */
-export const PlatePreview = ({ plate, isPbs, labels }: Props) => {
+export const PlatePreview = ({ plate, isPbs, labels, tags }: Props) => {
   return (
     <table className={styles.plate}>
       <thead>
@@ -41,14 +44,15 @@ export const PlatePreview = ({ plate, isPbs, labels }: Props) => {
             </th>
             {COLUMNS.map((col, c) => {
               const label = labels?.[r][c] ?? null;
+              const tag = tags?.[r][c] ?? null;
               const isPbsWell = isPbs?.({ row: r, col: c });
               return (
                 <td
                   key={col}
                   // The full label on hover: a long one is cut short
-                  title={label ?? undefined}
+                  title={[label, tag].filter(Boolean).join(" · ") || undefined}
                   className={
-                    label !== null
+                    label !== null || tag !== null
                       ? isPbsWell
                         ? styles.labeledPlatePbsWell
                         : styles.labeledPlateWell
@@ -57,11 +61,7 @@ export const PlatePreview = ({ plate, isPbs, labels }: Props) => {
                         : styles.plateWell
                   }
                 >
-                  {label !== null && (
-                    <span aria-hidden="true" className={plateTableStyles.wellLabel}>
-                      {label}
-                    </span>
-                  )}
+                  <WellTag label={label} tag={tag} />
                   {plate?.[r][c] ?? ""}
                 </td>
               );

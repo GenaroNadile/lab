@@ -1,6 +1,14 @@
 import { useCallback, useMemo, useState } from "react";
 import { PlateTable } from "../PlateTable";
-import { isSameWell, withWell, type LabelsPlate } from "../PlateTable/plate";
+import {
+  createEmptyPlate,
+  dilutionText,
+  isSameWell,
+  withWell,
+  type LabelsPlate,
+  type TagsPlate,
+} from "../PlateTable/plate";
+import { PlateTools } from "../PlateTools";
 import type { OpenMenu } from "../PlateMenu";
 import { PlateMenu } from "../PlateMenu";
 import { styles } from "./PlateAnalysis.styles";
@@ -26,9 +34,15 @@ export const PlateAnalysis = ({
   const [plate, setPlate] = useState<Plate>(initialPlate);
   const [labelsPlate, setLabelsPlate] =
     useState<LabelsPlate>(emptyLabelsPlate());
+  /** Each sample's own dilution. A well marked as a blank or a standard keeps
+   *  it, unused, in case it is unmarked */
+  const [dilutions, setDilutions] = useState<Plate>(createEmptyPlate);
   const [blanks, setBlanks] = useState<Well[]>([]);
   const [standards, setStandards] = useState<Standard[]>([]);
   const [menu, setMenu] = useState<OpenMenu | null>(null);
+  const [toolsMenu, setToolsMenu] = useState<{ x: number; y: number } | null>(
+    null,
+  );
 
   const isBlank = (well: Well) => blanks.some((b) => isSameWell(b, well));
 
@@ -101,6 +115,23 @@ export const PlateAnalysis = ({
     setMenu({ x, y, row });
 
   const closeMenu = useCallback(() => setMenu(null), []);
+  const closeToolsMenu = useCallback(() => setToolsMenu(null), []);
+
+  /** What each well has: a sample's dilution, or the concentration of a
+   *  standard or a blank */
+  const tags: TagsPlate = dilutions.map((row, r) =>
+    row.map((dilution, c) => {
+      const well = { row: r, col: c };
+      if (isBlank(well)) return "C 0";
+      const standard = standards.find((s) => isSameWell(s.well, well));
+      if (standard) {
+        return standard.concentration === null
+          ? null
+          : `C ${standard.concentration}`;
+      }
+      return dilution === null ? null : dilutionText(dilution);
+    }),
+  );
 
   const blanksValue =
     blanksAverage !== "N/A" && blanksAverage !== null ? blanksAverage : 0;
@@ -127,7 +158,8 @@ export const PlateAnalysis = ({
           onColumnContextMenu={openColumnMenu}
           onRowContextMenu={openRowMenu}
           labels={labelsPlate}
-          setLabels={setLabelsPlate}
+          tags={tags}
+          onCornerMenu={(x, y) => setToolsMenu({ x, y })}
         />
       </section>
       <section className={styles.blanks}>
@@ -138,7 +170,7 @@ export const PlateAnalysis = ({
       <section className={styles.platePreview}>
         <h2>Valores - Blancos</h2>
         {showValuesMinusBlanks && (
-          <PlatePreview plate={plateMinusBlanks} labels={labelsPlate} />
+          <PlatePreview plate={plateMinusBlanks} labels={labelsPlate} tags={tags} />
         )}
       </section>
       <StandardCurve
@@ -148,7 +180,19 @@ export const PlateAnalysis = ({
         isSample={(well) => !isBlank(well) && !isStandard(well)}
         onConcentrationChange={setConcentration}
         labels={labelsPlate}
+        dilutions={dilutions}
+        tags={tags}
         {...curveOptions}
+      />
+      <PlateTools
+        menu={toolsMenu}
+        onCloseMenu={closeToolsMenu}
+        labels={labelsPlate}
+        setLabels={setLabelsPlate}
+        dilutions={dilutions}
+        setDilutions={setDilutions}
+        isBlank={isBlank}
+        isStandard={isStandard}
       />
       {menu && (
         <PlateMenu

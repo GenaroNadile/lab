@@ -1,23 +1,32 @@
-import {
-  useRef,
-  useState,
-  type Dispatch,
-  type KeyboardEvent,
-  type SetStateAction,
-} from "react";
+import { useRef, useState, type KeyboardEvent } from "react";
+import { twMerge } from "tailwind-merge";
 import {
   COLUMNS,
+  positiveNumber,
   ROWS,
   type LabelsPlate,
   type Plate,
+  type TagsPlate,
   type Well,
 } from "./plate";
 import { emptyLabelsPlate } from "../PlateFiles/parsing/cells";
 import { styles } from "./PlateTable.styles";
-import { Modal } from "../Modal";
-import { PlateDots } from "./PlateDots";
+import { WellTag } from "./WellTag";
 import { Icon } from "../Icon";
-import tagIcon from "../../assets/tag.svg";
+import menuIcon from "../../assets/menu.svg";
+
+/** What a well's input holds, when it is not a plain reading */
+export type WellInput = {
+  /** What it is, for screen readers: "Dilución" */
+  name: string;
+  /** Shown before the value: "1:" */
+  prefix?: string;
+  /** Shown instead of the value, in a well that can't be edited */
+  text?: string;
+  /** Only accepts numbers above 0: anything else is never sent */
+  positive?: boolean;
+  readOnly?: boolean;
+};
 
 type Props = {
   plate: Plate;
@@ -39,8 +48,19 @@ type Props = {
   average?: number;
   /** A label per well, null while a well has none. Empty when left out */
   labels?: LabelsPlate;
-  /** Sets the labels: a new plate of labels, or a function of the current one */
-  setLabels?: Dispatch<SetStateAction<LabelsPlate>>;
+  /** A dilution or concentration per well, shown next to its label */
+  tags?: TagsPlate;
+  /** What each well's input holds; plain readings when left out */
+  wellInput?: (well: Well) => WellInput;
+  /** The corner button was clicked: (x, y) is where its menu goes. There is
+   *  no button when left out */
+  onCornerMenu?: (x: number, y: number) => void;
+  /** Makes the column headers buttons: col is an index into COLUMNS */
+  onColumnClick?: (col: number) => void;
+  /** Makes the row headers buttons: row is an index into ROWS */
+  onRowClick?: (row: number) => void;
+  /** Disables the headers' buttons */
+  headersDisabled?: boolean;
 };
 
 /** The 96-well plate: one number input per well */
@@ -56,7 +76,12 @@ export const PlateTable = ({
   onRowContextMenu,
   average,
   labels = emptyLabelsPlate(),
-  setLabels,
+  tags,
+  wellInput,
+  onCornerMenu,
+  onColumnClick,
+  onRowClick,
+  headersDisabled = false,
 }: Props) => {
   /** The input elements, same shape as the plate: inputs.current[row][col] */
   const inputs = useRef<(HTMLInputElement | null)[][]>([]);
@@ -64,8 +89,9 @@ export const PlateTable = ({
   /** The well being typed in: it shows the raw value, the rest show value - average */
   const [editing, setEditing] = useState<Well | null>(null);
 
-  /** Whether the dots view of the plate is open */
-  const [showDots, setShowDots] = useState(false);
+  /** Text in the well being typed in that can't be saved, like the "0" on the
+   *  way to "0.5". Dropped when leaving the well; null when there is none */
+  const [draft, setDraft] = useState<string | null>(null);
 
   /** What a well's input shows */
   const displayValue = (value: number | null, isEditing: boolean) => {
@@ -89,6 +115,7 @@ export const PlateTable = ({
     e: KeyboardEvent<HTMLInputElement>,
     { row, col }: Well,
   ) => {
+    if (e.key === "-" && wellInput?.({ row, col }).positive) e.preventDefault();
     if (e.key !== "Enter") return;
     e.preventDefault();
 
@@ -103,35 +130,40 @@ export const PlateTable = ({
 
   return (
     <>
-      <Modal
-        open={showDots}
-        onClose={() => setShowDots(false)}
-        title="Etiquetas"
-      >
-        <PlateDots labels={labels} setLabels={setLabels} />
-      </Modal>
       <table className={styles.plate}>
         <thead>
           <tr>
             {/* The corner has no header of its own: it holds the button that
-                opens the dots view, to label the wells */}
+                opens the plate's menu */}
             <th aria-label="Fila" className={styles.corner}>
-              <button
-                type="button"
-                aria-label="Etiquetar tabla"
-                title="Etiquetar tabla"
-                className={styles.dotsButton}
-                onClick={() => setShowDots(true)}
-              >
-                <Icon src={tagIcon} className={styles.dotsButtonIcon} />
-              </button>
+              {onCornerMenu && (
+                <button
+                  type="button"
+                  aria-label="Opciones de la placa"
+                  aria-haspopup="menu"
+                  title="Opciones de la placa"
+                  className={styles.cornerButton}
+                  onClick={(e) => {
+                    // Below the button, also when opened with the keyboard
+                    const { left, bottom } =
+                      e.currentTarget.getBoundingClientRect();
+                    onCornerMenu(left, bottom + 4);
+                  }}
+                >
+                  <Icon src={menuIcon} className={styles.cornerButtonIcon} />
+                </button>
+              )}
             </th>
             {COLUMNS.map((col, c) => (
               <th
                 key={col}
                 scope="col"
                 className={
-                  onColumnContextMenu ? styles.menuHeader : styles.header
+                  onColumnClick
+                    ? styles.buttonHeader
+                    : onColumnContextMenu
+                      ? styles.menuHeader
+                      : styles.header
                 }
                 title={
                   onColumnContextMenu
@@ -147,7 +179,19 @@ export const PlateTable = ({
                     : undefined
                 }
               >
-                {col}
+                {onColumnClick ? (
+                  <button
+                    type="button"
+                    aria-label={`Aplicar a la columna ${col}`}
+                    className={styles.headerButton}
+                    disabled={headersDisabled}
+                    onClick={() => onColumnClick(c)}
+                  >
+                    {col}
+                  </button>
+                ) : (
+                  col
+                )}
               </th>
             ))}
           </tr>
@@ -157,7 +201,13 @@ export const PlateTable = ({
             <tr key={row}>
               <th
                 scope="row"
-                className={onRowContextMenu ? styles.menuHeader : styles.header}
+                className={
+                  onRowClick
+                    ? styles.buttonHeader
+                    : onRowContextMenu
+                      ? styles.menuHeader
+                      : styles.header
+                }
                 title={
                   onRowContextMenu
                     ? "Clic derecho: marcar la fila como estándares"
@@ -172,18 +222,34 @@ export const PlateTable = ({
                     : undefined
                 }
               >
-                {row}
+                {onRowClick ? (
+                  <button
+                    type="button"
+                    aria-label={`Aplicar a la fila ${row}`}
+                    className={styles.headerButton}
+                    disabled={headersDisabled}
+                    onClick={() => onRowClick(r)}
+                  >
+                    {row}
+                  </button>
+                ) : (
+                  row
+                )}
               </th>
               {COLUMNS.map((col, c) => {
                 const well = { row: r, col: c };
                 const isEditing = editing?.row === r && editing?.col === c;
+                const label = labels[r][c];
+                const tag = tags?.[r][c] ?? null;
+                const holds = wellInput?.(well);
+                const wellDraft = isEditing ? draft : null;
                 return (
                   <td
                     key={col}
                     // The full label after a moment's hover, since a long one
                     // is cut short. On the cell, not the label: the label lets
                     // the mouse through to the input, so it gets no hover
-                    title={labels[r][c] ?? undefined}
+                    title={[label, tag].filter(Boolean).join(" · ") || undefined}
                     className={
                       isBlank(well)
                         ? styles.blankWell
@@ -204,10 +270,10 @@ export const PlateTable = ({
                         : undefined
                     }
                   >
-                    {labels[r][c] !== null && (
-                      // aria-hidden: the input's label already says it
-                      <span aria-hidden="true" className={styles.wellLabel}>
-                        {labels[r][c]}
+                    <WellTag label={label} tag={tag} />
+                    {holds?.prefix && (
+                      <span aria-hidden="true" className={styles.wellPrefix}>
+                        {holds.prefix}
                       </span>
                     )}
                     <input
@@ -215,25 +281,51 @@ export const PlateTable = ({
                         (inputs.current[r] ??= [])[c] = el;
                       }}
                       onKeyDown={(e) => onKeyDown(e, well)}
-                      type="number"
+                      type={holds?.text === undefined ? "number" : "text"}
                       step="any"
                       aria-label={[
+                        holds && `${holds.name}:`,
                         average !== undefined
                           ? `Pocillo ${row}${col} - ${average}`
                           : `Pocillo ${row}${col}`,
-                        labels[r][c],
+                        label,
+                        tag,
                       ]
                         .filter(Boolean)
                         .join(", ")}
-                      className={
-                        labels[r][c] !== null
+                      aria-invalid={wellDraft !== null || undefined}
+                      readOnly={holds?.readOnly || holds?.text !== undefined}
+                      className={twMerge(
+                        label !== null || tag !== null
                           ? styles.labeledWellInput
-                          : styles.wellInput
+                          : styles.wellInput,
+                        wellDraft !== null && styles.invalidWellInput,
+                      )}
+                      value={
+                        holds?.text ??
+                        wellDraft ??
+                        displayValue(plate[r][c], isEditing)
                       }
-                      value={displayValue(plate[r][c], isEditing)}
-                      onFocus={() => setEditing(well)}
-                      onBlur={() => setEditing(null)}
-                      onChange={(e) => onWellChange(well, e.target.value)}
+                      onFocus={() => {
+                        setEditing(well);
+                        setDraft(null);
+                      }}
+                      onBlur={(e) => {
+                        // Text that isn't a number, like "1e", reads as "":
+                        // React sees nothing to change, so it is cleared here
+                        if (e.target.validity.badInput) e.target.value = "";
+                        setEditing(null);
+                        setDraft(null);
+                      }}
+                      onChange={(e) => {
+                        const { value, validity } = e.target;
+                        const isValid =
+                          !holds?.positive ||
+                          positiveNumber(value) !== null ||
+                          (value === "" && !validity.badInput);
+                        setDraft(isValid ? null : value);
+                        if (isValid) onWellChange(well, value);
+                      }}
                     />
                   </td>
                 );

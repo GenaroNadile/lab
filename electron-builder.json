@@ -10,6 +10,6 @@
     "category": "utility"
   },
   "win": {
-    "target": ["portable", "msi"]
+    "target": ["portable"]
   }
 }

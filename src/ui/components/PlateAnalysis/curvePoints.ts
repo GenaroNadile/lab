@@ -1,4 +1,5 @@
 import type { Reading } from "./fourPL";
+import { mean, sampleSd } from "./stats";
 import type { Plate, Standard } from "./types";
 
 /** One point of the calibration curve: the replicates of one concentration */
@@ -37,14 +38,11 @@ export const standardCurvePoints = (readings: Reading[]): CurvePoint[] => {
   }
 
   return [...byConcentration]
-    .map(([concentration, values]) => {
-      const n = values.length;
-      const mean = values.reduce((acc, v) => acc + v, 0) / n;
-      const sd =
-        n > 1
-          ? Math.sqrt(values.reduce((acc, v) => acc + (v - mean) ** 2, 0) / (n - 1))
-          : 0;
-      return { concentration, mean, sd, replicates: n };
-    })
+    .map(([concentration, values]) => ({
+      concentration,
+      mean: mean(values),
+      sd: sampleSd(values) ?? 0,
+      replicates: values.length,
+    }))
     .sort((a, b) => a.concentration - b.concentration);
 };

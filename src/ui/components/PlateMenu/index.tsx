@@ -1,12 +1,12 @@
-import { COLUMNS, ROWS, type Well } from "../PlateTable/plate";
+import {
+  COLUMNS,
+  columnWells,
+  ROWS,
+  rowWells,
+  type Well,
+} from "../PlateTable/plate";
 import type { MenuItem } from "./WellMenu";
 import { WellMenu } from "./WellMenu";
-
-/** A column's wells, from A to H */
-const columnWells = (col: number): Well[] => ROWS.map((_, row) => ({ row, col }));
-
-/** A row's wells, from 1 to 12 */
-const rowWells = (row: number): Well[] => COLUMNS.map((_, col) => ({ row, col }));
 
 /** What a right-click menu is for: one well, or a whole column or row */
 export type MenuTarget = { well: Well } | { col: number } | { row: number };

@@ -14,6 +14,11 @@ const wellInput = [
   "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none",
   "[&::-webkit-outer-spin-button]:appearance-none",
 ].join(" ");
+const headerButton = [
+  "w-full rounded px-1 py-1 font-semibold text-heading",
+  "enabled:cursor-pointer enabled:bg-tab/60 enabled:hover:bg-tab",
+  "focus-visible:outline-2 focus-visible:outline-tab-focus",
+].join(" ");
 const labelItem = [
   "block w-full truncate py-1 pl-3 pr-9 text-left text-sm text-heading",
   "outline-none hover:bg-tab/40 focus-visible:bg-tab/40",
@@ -33,9 +38,14 @@ export const styles = {
     "cursor-context-menu select-none hover:bg-tab/40",
   ),
 
+  /** A header that holds a button filling its cell, and the button */
+  buttonHeader: "p-0.5",
+  headerButton,
+
   /** Top-left cell: a header whose width sets the row-letter column's width.
-   *  px-1 leaves room inside it for the 32px tag button */
-  corner: twMerge(header, "w-10 px-1 print:hidden"),
+   *  px-1 leaves room inside it for the 32px menu button. Never hidden:
+   *  without it, every column number moves one place to the left */
+  corner: twMerge(header, "w-10 px-1"),
 
   /** One well: just the border, the input fills it */
   well,
@@ -47,15 +57,30 @@ export const styles = {
    *  height), no box of its own, and no number spinner arrows */
   wellInput,
 
+  /** Text before a well's input that says what it holds: "1:" or "C" */
+  wellPrefix: [
+    "pointer-events-none absolute left-1.5 top-1/2 -translate-y-1/2",
+    "text-xs text-zinc-600 dark:text-zinc-400",
+  ].join(" "),
+
+  /** An input whose text can't be saved: red */
+  invalidWellInput: "text-red-700 bg-red-100 focus:bg-red-100 dark:text-red-300 dark:bg-red-900/40 dark:focus:bg-red-900/40",
+
   /** Input of a well with a label: its number moved down, clear of the label */
   labeledWellInput: twMerge(wellInput, "pt-3"),
 
-  /** A well's label, small along the top of the well, over the input. One
-   *  line, cut with "…" when too long; clicks go through to the input */
-  wellLabel: [
-    "pointer-events-none absolute inset-x-0 top-0.5 truncate px-1",
-    "text-center text-[12px] leading-tight text-zinc-600 dark:text-zinc-400 underline",
+  /** A well's label and tag, small along the top of the well, over the input.
+   *  One line; clicks go through to the input */
+  wellTag: [
+    "pointer-events-none absolute inset-x-0 top-0.5 flex justify-center gap-1 px-1",
+    "text-[12px] leading-tight text-zinc-600 dark:text-zinc-400",
   ].join(" "),
+
+  /** The label: cut with "…" when too long */
+  wellTagLabel: "min-w-0 truncate underline",
+
+  /** The dilution or concentration: always whole */
+  wellTagValue: "shrink-0",
 
   /** A well marked as a standard: tinted with the open tab's color */
   standardWell: twMerge(well, "bg-tab/60 dark:bg-tab/25"),
@@ -66,16 +91,16 @@ export const styles = {
   /** A well filled with PBS: yellow, in light and dark mode */
   pbsWell: twMerge(well, "bg-yellow-200 dark:bg-yellow-800/50"),
 
-  /** Tag button in the plate's top-left corner, that opens the dots view:
+  /** Button in the plate's top-left corner, that opens the plate's menu:
    *  round, with a blue border, tinted on hover */
-  dotsButton: [
-    "inline-flex size-8 items-center justify-center rounded-full border-2",
+  cornerButton: [
+    "print:hidden inline-flex size-8 items-center justify-center rounded-full border-2",
     "border-tab-focus align-middle",
     "text-tab-focus hover:bg-tab/40",
     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-tab-focus",
   ].join(" "),
 
-  dotsButtonIcon: "size-4 bg-current",
+  cornerButtonIcon: "size-4 bg-current",
 
   /** The dots view of the plate, inside the modal */
   dots: "border-separate border-spacing-1.5",

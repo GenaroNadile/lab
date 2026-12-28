@@ -27,7 +27,7 @@ ipcMain.handle("save-pdf", async (event) => {
   pdfPaths.delete(event.sender.id);
 
   const pdf = await event.sender.printToPDF({
-    pageSize: "A4",
+    pageSize: "A3",
     printBackground: true,
     landscape: true,
   });

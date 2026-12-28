@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { createEmptyPlate, subtractPlate, withWell } from "./plate";
+import {
+  columnWells,
+  createEmptyPlate,
+  positiveNumber,
+  subtractPlate,
+  withWell,
+  withWells,
+} from "./plate";
 
 describe("subtractPlate", () => {
   it("subtracts well by well, without float noise", () => {
@@ -18,5 +25,29 @@ describe("subtractPlate", () => {
     const plate = withWell(createEmptyPlate(), { row: 0, col: 0 }, "1");
     expect(subtractPlate(plate, createEmptyPlate())[0][0]).toBeNull();
     expect(subtractPlate(createEmptyPlate(), plate)[0][0]).toBeNull();
+  });
+});
+
+describe("withWells", () => {
+  it("sets the same value in the wells given, and leaves the rest", () => {
+    const before = withWell(createEmptyPlate(), { row: 0, col: 0 }, "5");
+    const after = withWells(before, columnWells(2), 10);
+    expect(after.map((row) => row[2])).toEqual(Array(8).fill(10));
+    expect(after[0][0]).toBe(5);
+    expect(after.flat().filter((v) => v !== null)).toHaveLength(9);
+    expect(before[0][2]).toBeNull();
+  });
+});
+
+describe("positiveNumber", () => {
+  it("reads numbers above 0, with decimals", () => {
+    expect(positiveNumber("10")).toBe(10);
+    expect(positiveNumber("0.5")).toBe(0.5);
+  });
+
+  it("rejects 0, negatives, empty and text", () => {
+    for (const input of ["0", "0.0", "-5", "", " ", "abc", "Infinity"]) {
+      expect(positiveNumber(input)).toBeNull();
+    }
   });
 });

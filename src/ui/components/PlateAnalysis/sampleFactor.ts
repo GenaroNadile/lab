@@ -1,10 +1,5 @@
+import { positiveNumber } from "../PlateTable/plate";
 import type { CurveOptions, SampleInputs } from "./types";
-
-/** A field's number, or null unless it is a finite number above 0 */
-const positive = (input: string) => {
-  const n = Number(input);
-  return Number.isFinite(n) && n > 0 ? n : null;
-};
 
 export type SampleFactor = {
   /** What a well's concentration is multiplied by; null when a field is not
@@ -16,17 +11,21 @@ export type SampleFactor = {
 
 /** From the concentration in a well to the sample's: times the dilution and,
  *  with both the extract's volume (mL) and the sample's mass (g), times
- *  volume / mass. Leaving those two empty gives the extract's concentration. */
+ *  volume / mass. Leaving those two empty gives the extract's concentration.
+ *  A well's own dilution replaces the general one, also in experiments
+ *  without that field. */
 export const sampleFactor = (
   { dilution, volume, mass }: SampleInputs,
   { withDilution, withPerGram }: Pick<CurveOptions, "withDilution" | "withPerGram">,
+  wellDilution: number | null = null,
 ): SampleFactor => {
-  const dilutionFactor = withDilution ? positive(dilution) : 1;
+  const dilutionFactor =
+    wellDilution ?? (withDilution ? positiveNumber(dilution) : 1);
   const perGram = Boolean(withPerGram) && (volume !== "" || mass !== "");
   if (!perGram) return { factor: dilutionFactor, perGram };
 
-  const v = positive(volume);
-  const m = positive(mass);
+  const v = positiveNumber(volume);
+  const m = positiveNumber(mass);
   return {
     factor:
       dilutionFactor === null || v === null || m === null

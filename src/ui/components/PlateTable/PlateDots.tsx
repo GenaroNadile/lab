@@ -24,7 +24,10 @@ export const PlateDots = ({ labels, setLabels }: Props) => {
   const labelOptions = useMemo(
     () =>
       new Set([
-        ...labels.flat().filter((label) => label !== null),
+        ...labels
+          .flat()
+          .filter((label) => label !== null)
+          .filter((label) => !addedLabels.has(label)),
         ...addedLabels,
       ]),
     [labels, addedLabels],

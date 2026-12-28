@@ -38,4 +38,18 @@ describe("sampleFactor", () => {
       expect(sampleFactor(inputs, folin).factor).toBeNull();
     }
   });
+
+  it("replaces the general dilution with the well's own", () => {
+    const inputs = { dilution: "10", volume: "", mass: "" };
+    expect(sampleFactor(inputs, folin, 100).factor).toBe(100);
+    expect(sampleFactor({ ...inputs, dilution: "" }, folin, 100).factor).toBe(100);
+    // Also without the general field, as in ELISA
+    expect(sampleFactor(inputs, {}, 100).factor).toBe(100);
+  });
+
+  it("applies volume and mass to the well's own dilution", () => {
+    expect(
+      sampleFactor({ dilution: "10", volume: "25", mass: "0.5" }, folin, 100),
+    ).toEqual({ factor: 5000, perGram: true });
+  });
 });
