@@ -27,8 +27,8 @@ export const styles = {
   /** Column numbers (1-12) and row letters (A-H) */
   header,
 
-  /** A column number that opens the column's right-click menu */
-  columnHeader: twMerge(
+  /** A column number or row letter that opens its right-click menu */
+  menuHeader: twMerge(
     header,
     "cursor-context-menu select-none hover:bg-tab/40",
   ),

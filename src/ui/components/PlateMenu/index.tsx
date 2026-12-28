@@ -5,8 +5,11 @@ import { WellMenu } from "./WellMenu";
 /** A column's wells, from A to H */
 const columnWells = (col: number): Well[] => ROWS.map((_, row) => ({ row, col }));
 
-/** What a right-click menu is for: one well, or a whole column */
-export type MenuTarget = { well: Well } | { col: number };
+/** A row's wells, from 1 to 12 */
+const rowWells = (row: number): Well[] => COLUMNS.map((_, col) => ({ row, col }));
+
+/** What a right-click menu is for: one well, or a whole column or row */
+export type MenuTarget = { well: Well } | { col: number } | { row: number };
 
 /** An open menu: where it opens and what it is for */
 export type OpenMenu = { x: number; y: number } & MenuTarget;
@@ -23,7 +26,7 @@ type Props = {
   isBlank: (well: Well) => boolean;
   onAddBlank: (well: Well) => void;
   onRemoveBlank: (well: Well) => void;
-  /** Standards: their options, for wells and columns, only show when given */
+  /** Standards: their options, for wells, columns and rows, only show when given */
   standards?: Marks;
   /** Controls: their options only show when given */
   controls?: Marks;
@@ -33,7 +36,7 @@ type Props = {
 };
 
 /** The plate's right-click menu: marks wells as blanks, standards or
- *  controls (whole columns as standards), and unmarks them */
+ *  controls (whole columns or rows as standards), and unmarks them */
 export const PlateMenu = ({
   menu,
   isBlank,
@@ -82,24 +85,33 @@ export const PlateMenu = ({
     return items;
   };
 
-  const columnItems = (col: number): MenuItem[] => {
+  /** Options for a whole column or row. name: "columna 1"; range: "A a H" */
+  const lineItems = (wells: Well[], name: string, range: string): MenuItem[] => {
     if (!standards) return [];
-    const wells = columnWells(col);
-    const name = COLUMNS[col];
     const items: MenuItem[] = [];
     if (!wells.every(standards.isMarked)) {
       items.push({
-        label: `Marcar columna ${name} como estándares (A a H)`,
+        label: `Marcar ${name} como estándares (${range})`,
         onSelect: () => standards.onAdd(wells),
       });
     }
     if (wells.some(standards.isMarked)) {
       items.push({
-        label: `Quitar columna ${name} de estándares`,
+        label: `Quitar ${name} de estándares`,
         onSelect: () => standards.onRemove(wells),
       });
     }
     return items;
+  };
+
+  const menuItems = (): MenuItem[] => {
+    if ("well" in menu) return wellItems(menu.well);
+    if ("col" in menu) {
+      const { col } = menu;
+      return lineItems(columnWells(col), `columna ${COLUMNS[col]}`, "A a H");
+    }
+    const { row } = menu;
+    return lineItems(rowWells(row), `fila ${ROWS[row]}`, "1 a 12");
   };
 
   return (
@@ -107,7 +119,7 @@ export const PlateMenu = ({
       x={menu.x}
       y={menu.y}
       onClose={onClose}
-      items={"well" in menu ? wellItems(menu.well) : columnItems(menu.col)}
+      items={menuItems()}
     />
   );
 };

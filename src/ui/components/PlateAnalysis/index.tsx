@@ -108,6 +108,9 @@ export const PlateAnalysis = ({
   const openColumnMenu = (col: number, x: number, y: number) =>
     setMenu({ x, y, col });
 
+  const openRowMenu = (row: number, x: number, y: number) =>
+    setMenu({ x, y, row });
+
   const closeMenu = useCallback(() => setMenu(null), []);
 
   /** The blanks average, or 0 while there is none to subtract */
@@ -134,6 +137,7 @@ export const PlateAnalysis = ({
           }
           onWellContextMenu={openMenu}
           onColumnContextMenu={openColumnMenu}
+          onRowContextMenu={openRowMenu}
           labels={labelsPlate}
           setLabels={setLabelsPlate}
         />

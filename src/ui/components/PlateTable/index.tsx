@@ -34,6 +34,8 @@ type Props = {
   onWellContextMenu?: (well: Well, x: number, y: number) => void;
   /** A column header was right-clicked at (x, y): col is an index into COLUMNS */
   onColumnContextMenu?: (col: number, x: number, y: number) => void;
+  /** A row header was right-clicked at (x, y): row is an index into ROWS */
+  onRowContextMenu?: (row: number, x: number, y: number) => void;
   average?: number;
   /** A label per well, null while a well has none. Empty when left out */
   labels?: LabelsPlate;
@@ -51,6 +53,7 @@ export const PlateTable = ({
   onWellChange,
   onWellContextMenu,
   onColumnContextMenu,
+  onRowContextMenu,
   average,
   labels = emptyLabelsPlate(),
   setLabels,
@@ -128,7 +131,7 @@ export const PlateTable = ({
                 key={col}
                 scope="col"
                 className={
-                  onColumnContextMenu ? styles.columnHeader : styles.header
+                  onColumnContextMenu ? styles.menuHeader : styles.header
                 }
                 title={
                   onColumnContextMenu
@@ -152,7 +155,23 @@ export const PlateTable = ({
         <tbody>
           {ROWS.map((row, r) => (
             <tr key={row}>
-              <th scope="row" className={styles.header}>
+              <th
+                scope="row"
+                className={onRowContextMenu ? styles.menuHeader : styles.header}
+                title={
+                  onRowContextMenu
+                    ? "Clic derecho: marcar la fila como estándares"
+                    : undefined
+                }
+                onContextMenu={
+                  onRowContextMenu
+                    ? (e) => {
+                        e.preventDefault();
+                        onRowContextMenu(r, e.clientX, e.clientY);
+                      }
+                    : undefined
+                }
+              >
                 {row}
               </th>
               {COLUMNS.map((col, c) => {
