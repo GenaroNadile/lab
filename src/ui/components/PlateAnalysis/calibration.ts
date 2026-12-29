@@ -141,6 +141,8 @@ export const fitCalibration = (
   const readings = usableReadings(model, allReadings);
   const concentrations = new Set(readings.map((r) => r.concentration));
   if (concentrations.size < MIN_CONCENTRATIONS[model]) return null;
+  // The same absorbance at every concentration: no curve can tell them apart
+  if (readings.every((r) => r.value === readings[0].value)) return null;
 
   if (model === "linear") {
     const line = linearRegression(
