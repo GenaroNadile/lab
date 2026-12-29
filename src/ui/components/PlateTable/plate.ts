@@ -77,3 +77,12 @@ export const subtractPlate = (plate: Plate, reference: Plate): Plate =>
       return parseFloat((value - other).toFixed(6));
     }),
   );
+
+/** plate − amount in every well with a value, also 0; the empty ones stay empty */
+export const subtractValue = (plate: Plate, amount: number): Plate =>
+  plate.map((values) =>
+    values.map((value) =>
+      // toFixed + parseFloat removes float noise like 0.30000000000000004
+      value === null ? null : parseFloat((value - amount).toFixed(6)),
+    ),
+  );

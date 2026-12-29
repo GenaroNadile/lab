@@ -4,6 +4,7 @@ import {
   createEmptyPlate,
   positiveNumber,
   subtractPlate,
+  subtractValue,
   withWell,
   withWells,
 } from "./plate";
@@ -25,6 +26,24 @@ describe("subtractPlate", () => {
     const plate = withWell(createEmptyPlate(), { row: 0, col: 0 }, "1");
     expect(subtractPlate(plate, createEmptyPlate())[0][0]).toBeNull();
     expect(subtractPlate(createEmptyPlate(), plate)[0][0]).toBeNull();
+  });
+});
+
+describe("subtractValue", () => {
+  const minusBlanks = (input: string) =>
+    subtractValue(withWell(createEmptyPlate(), { row: 0, col: 0 }, input), 0.1);
+
+  it("subtracts from every value, without float noise", () => {
+    expect(minusBlanks("0.3")[0][0]).toBe(0.2);
+  });
+
+  it("gives a negative value below the amount, also for a reading of 0", () => {
+    expect(minusBlanks("0.04")[0][0]).toBe(-0.06);
+    expect(minusBlanks("0")[0][0]).toBe(-0.1);
+  });
+
+  it("leaves the empty wells empty", () => {
+    expect(minusBlanks("").flat().every((value) => value === null)).toBe(true);
   });
 });
 
