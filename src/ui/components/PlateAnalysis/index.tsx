@@ -11,6 +11,7 @@ import {
 import { PlateTools } from "../PlateTools";
 import type { OpenMenu } from "../PlateMenu";
 import { PlateMenu } from "../PlateMenu";
+import { filledBlanks, hasValue, markBlank } from "./blanks";
 import { styles } from "./PlateAnalysis.styles";
 import { StandardCurve } from "./StandardCurve";
 import type { CurveOptions, Plate, Standard, Well } from "./types";
@@ -46,12 +47,9 @@ export const PlateAnalysis = ({
 
   const isBlank = (well: Well) => blanks.some((b) => isSameWell(b, well));
 
-  const blanksAverage = useMemo<number | "N/A" | null>(() => {
-    const values = blanks.map(({ row, col }) => plate[row][col]);
-
-    if (!values.every((value) => value !== null)) {
-      return null;
-    }
+  // While a blank is being retyped it may be empty for a moment: it is left out
+  const blanksAverage = useMemo<number | "N/A">(() => {
+    const values = blanks.flatMap(({ row, col }) => plate[row][col] ?? []);
 
     if (values.length === 0) {
       return "N/A";
@@ -71,11 +69,13 @@ export const PlateAnalysis = ({
 
   // A well is either a blank or a standard: marking it as one unmarks the other
   const addBlank = (well: Well) => {
+    if (!hasValue(plate, well)) return;
     removeStandard(well);
-    setBlanks((prev) =>
-      prev.some((b) => isSameWell(b, well)) ? prev : [...prev, well],
-    );
+    setBlanks((prev) => markBlank(prev, well, plate));
   };
+
+  /** Unmarks the blanks left without a value */
+  const dropEmptyBlanks = () => setBlanks((prev) => filledBlanks(prev, plate));
 
   /** Marks wells as standards, in the order given. Wells already marked keep
    *  their concentration; blanks among them stop being blanks. */
@@ -133,8 +133,7 @@ export const PlateAnalysis = ({
     }),
   );
 
-  const blanksValue =
-    blanksAverage !== "N/A" && blanksAverage !== null ? blanksAverage : 0;
+  const blanksValue = blanksAverage === "N/A" ? 0 : blanksAverage;
 
   const plateMinusBlanks = useMemo(() => {
     return plate.map((row) =>
@@ -154,6 +153,7 @@ export const PlateAnalysis = ({
           onWellChange={(well, input) =>
             setPlate((prev) => withWell(prev, well, input))
           }
+          onWellBlur={dropEmptyBlanks}
           onWellContextMenu={openMenu}
           onColumnContextMenu={openColumnMenu}
           onRowContextMenu={openRowMenu}
@@ -164,7 +164,7 @@ export const PlateAnalysis = ({
       </section>
       <section className={styles.blanks}>
         <h2 className={styles.blanksAverage}>
-          Promedio Blancos: {blanksAverage ?? "Seleccioná celdas con valores"}
+          Promedio Blancos: {blanksAverage}
         </h2>
       </section>
       <section className={styles.platePreview}>
@@ -198,6 +198,7 @@ export const PlateAnalysis = ({
         <PlateMenu
           menu={menu}
           isBlank={isBlank}
+          canBeBlank={(well) => hasValue(plate, well)}
           onAddBlank={addBlank}
           onRemoveBlank={removeBlank}
           standards={{

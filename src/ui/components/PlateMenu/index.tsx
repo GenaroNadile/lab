@@ -24,6 +24,8 @@ type Marks = {
 type Props = {
   menu: OpenMenu;
   isBlank: (well: Well) => boolean;
+  /** Whether a well can be marked as a blank: an empty one can't */
+  canBeBlank: (well: Well) => boolean;
   onAddBlank: (well: Well) => void;
   onRemoveBlank: (well: Well) => void;
   /** Standards: their options, for wells, columns and rows, only show when given */
@@ -40,6 +42,7 @@ type Props = {
 export const PlateMenu = ({
   menu,
   isBlank,
+  canBeBlank,
   onAddBlank,
   onRemoveBlank,
   standards,
@@ -62,7 +65,13 @@ export const PlateMenu = ({
       ];
     }
     const items: MenuItem[] = [
-      { label: "Marcar como blanco", onSelect: () => onAddBlank(well) },
+      canBeBlank(well)
+        ? { label: "Marcar como blanco", onSelect: () => onAddBlank(well) }
+        : {
+            label: "Marcar como blanco (pocillo vacío)",
+            onSelect: () => {},
+            disabled: true,
+          },
     ];
     if (standards) {
       items.push({
