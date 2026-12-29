@@ -16,11 +16,7 @@ const ELISA = () => {
   );
 
   return (
-    <PlateAnalysis
-      title="ELISA 96"
-      initialPlate={initialPlate}
-      showValuesMinusBlanks
-    />
+    <PlateAnalysis title="ELISA 96" initialPlate={initialPlate} />
   );
 };
 

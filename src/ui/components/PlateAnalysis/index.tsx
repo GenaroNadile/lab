@@ -22,14 +22,12 @@ type Props = {
   title?: string;
   initialPlate: Plate;
   curveOptions?: CurveOptions;
-  showValuesMinusBlanks?: boolean;
 };
 
 export const PlateAnalysis = ({
   title,
   initialPlate,
   curveOptions,
-  showValuesMinusBlanks,
 }: Props) => {
   const [plate, setPlate] = useState<Plate>(initialPlate);
   const [labelsPlate, setLabelsPlate] =
@@ -169,9 +167,7 @@ export const PlateAnalysis = ({
       </section>
       <section className={styles.platePreview}>
         <h2>Valores - Blancos</h2>
-        {showValuesMinusBlanks && (
-          <PlatePreview plate={plateMinusBlanks} labels={labelsPlate} tags={tags} />
-        )}
+        <PlatePreview plate={plateMinusBlanks} labels={labelsPlate} tags={tags} />
       </section>
       <StandardCurve
         standards={standards}
