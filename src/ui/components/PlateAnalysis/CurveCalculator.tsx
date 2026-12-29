@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import type { CalibrationFit } from "./calibration";
 import { formatNumber, withUnit } from "./constants";
+import { isInRange } from "./range";
 import { styles } from "./PlateAnalysis.styles";
 
 type Props = {
@@ -30,7 +31,7 @@ export const CurveCalculator = ({ fit, range, unit }: Props) => {
   const concentration = parse(concentrationInput);
 
   const fromAbsorbance = absorbance === null ? null : fit.inverse(absorbance);
-  const outsideStandards = (x: number) => x < range.min || x > range.max;
+  const outsideStandards = (x: number) => !isInRange(x, range);
 
   const toAbsorbance =
     concentration === null || concentration < 0 ? null : fit.predict(concentration);
