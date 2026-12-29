@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   fitCalibration,
   FIT_MODELS,
+  haveSameAbsorbance,
   sampleCurve,
   usableReadings,
   type FitModel,
@@ -317,6 +318,16 @@ describe("fitCalibration: standards that give no curve", () => {
 
   it("no standards at all", () => {
     for (const model of models) expect(fitCalibration(model, [])).toBeNull();
+  });
+});
+
+describe("haveSameAbsorbance", () => {
+  it("is true only when no standard reads differently", () => {
+    const same = readingsOf(() => 0.3, BSA);
+    expect(haveSameAbsorbance(same)).toBe(true);
+    expect(
+      haveSameAbsorbance([...same, { concentration: 2000, value: 0.301 }]),
+    ).toBe(false);
   });
 });
 
