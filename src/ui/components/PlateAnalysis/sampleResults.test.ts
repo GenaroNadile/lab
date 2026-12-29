@@ -58,6 +58,20 @@ describe("wellResult", () => {
     });
   });
 
+  it("counts the lowest and highest standards as inside the range", () => {
+    const status = (concentration: number) => {
+      const { context } = setup([{ ...well, value: 1 }], {
+        fit: { inverse: () => concentration },
+      });
+      return wellResult(context, well).status;
+    };
+    expect([1, 10].map(status)).toEqual(["ok", "ok"]);
+    expect([0.999, 10.001].map(status)).toEqual([
+      "extrapolated",
+      "extrapolated",
+    ]);
+  });
+
   it("is invalid when the curve gives no concentration", () => {
     const { context } = setup([{ ...well, value: 0 }]);
     expect(wellResult(context, well).status).toBe("invalid");
@@ -111,6 +125,44 @@ describe("sampleGroups", () => {
     ]);
     expect(group.wells).toHaveLength(2);
     expect(group).toMatchObject({ n: 1, outOfRange: false });
+  });
+
+  it("shows no averages when every replicate is empty", () => {
+    const [group] = groupsOf([
+      { row: 0, col: 0, value: null, label: "M1" },
+      { row: 1, col: 0, value: null, label: "M1" },
+    ]);
+    expect(group).toMatchObject({
+      n: 0,
+      meanAbsorbance: null,
+      meanConcentration: null,
+      sd: null,
+      cv: null,
+      outOfRange: false,
+    });
+  });
+
+  it("shows only the absorbance, and marks the group, when all are invalid", () => {
+    const [group] = groupsOf([
+      { row: 0, col: 0, value: 0, label: "M1" },
+      { row: 1, col: 0, value: 0.05, label: "M1" },
+    ]);
+    expect(group).toMatchObject({
+      n: 0,
+      meanConcentration: null,
+      sd: null,
+      cv: null,
+      outOfRange: true,
+    });
+    expect(group.meanAbsorbance).toBeCloseTo(-0.075);
+  });
+
+  it("has an SD but no CV when the mean is 0", () => {
+    const [group] = groupsOf([
+      { row: 0, col: 0, value: 0.1, label: "M1" },
+      { row: 1, col: 0, value: 0.1, label: "M1" },
+    ]);
+    expect(group).toMatchObject({ meanConcentration: 0, sd: 0, cv: null });
   });
 
   it("averages extrapolated wells, leaves out invalid ones and marks both", () => {
