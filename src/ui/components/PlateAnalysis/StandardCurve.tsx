@@ -209,12 +209,20 @@ export const StandardCurve = ({
                       <input
                         type="number"
                         step="any"
+                        // Stops the arrows at 0; withConcentration rejects
+                        // the negative numbers typed or pasted
+                        min="0"
                         aria-label={`Concentración de ${name}`}
                         className={styles.wellInput}
                         value={concentration ?? ""}
                         onChange={(e) =>
                           onConcentrationChange(well, e.target.value)
                         }
+                        // A lone "-" reads as "": React sees nothing to
+                        // change, so it is cleared here
+                        onBlur={(e) => {
+                          if (e.target.validity.badInput) e.target.value = "";
+                        }}
                       />
                     </td>
                     <td className={styles.summaryCell}>

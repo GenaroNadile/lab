@@ -11,6 +11,7 @@ import {
 import { PlateTools } from "../PlateTools";
 import type { OpenMenu } from "../PlateMenu";
 import { PlateMenu } from "../PlateMenu";
+import { withConcentration } from "./concentrations";
 import { filledBlanks, hasValue, markBlank } from "./blanks";
 import { styles } from "./PlateAnalysis.styles";
 import { StandardCurve } from "./StandardCurve";
@@ -97,13 +98,7 @@ export const PlateAnalysis = ({
     );
 
   const setConcentration = (well: Well, input: string) =>
-    setStandards((prev) =>
-      prev.map((s) =>
-        isSameWell(s.well, well)
-          ? { ...s, concentration: input === "" ? null : Number(input) }
-          : s,
-      ),
-    );
+    setStandards((prev) => withConcentration(prev, well, input));
 
   const openMenu = (well: Well, x: number, y: number) =>
     setMenu({ x, y, well });
