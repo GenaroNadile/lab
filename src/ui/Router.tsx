@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import {
   createHashRouter,
   Link,
@@ -12,12 +12,14 @@ import App from "./App";
 import exportPdfIcon from "./assets/export-pdf.svg";
 import { resizeChartsForPrint } from "./components/CrosshairChart/print";
 import { Icon } from "./components/Icon";
+import { Modal } from "./components/Modal";
 import { PlateFileSelection } from "./components/PlateFiles";
 import ELISACalculations from "./Screens/ELISA/Calculations";
 import MTTCalculations from "./Screens/MTT/Calculations";
 import ProteinAssayCalculations from "./Screens/ProteinAssay/Calculations";
 import ProteinAssayFileSelection from "./Screens/ProteinAssay/FileSelection";
 import { styles, type TabColor } from "./Layout.styles";
+import { pdfErrorMessage } from "./pdfError";
 
 const EXPERIMENTS: { path: string; label: string; color: TabColor }[] = [
   { path: "/ELISA", label: "ELISA 96", color: "blue" },
@@ -52,6 +54,9 @@ function ExperimentTab({
 
 function ExportPDFButton() {
   const [exporting, setExporting] = useState(false);
+  /** Why the last export failed; null when there is nothing to tell */
+  const [error, setError] = useState<string | null>(null);
+  const closeError = useCallback(() => setError(null), []);
   const isCalculations = useMatch("/:experiment/calculations") !== null;
   const electron = window.electron;
   if (!electron || !isCalculations) return null;
@@ -67,22 +72,35 @@ function ExportPDFButton() {
       } finally {
         await restoreCharts();
       }
+    } catch (e) {
+      console.error(e);
+      setError(pdfErrorMessage(e));
     } finally {
       setExporting(false);
     }
   };
 
   return (
-    <button
-      type="button"
-      onClick={exportToPDF}
-      disabled={exporting}
-      aria-label="Exportar PDF"
-      title="Exportar PDF"
-      className={styles.exportButton}
-    >
-      <Icon src={exportPdfIcon} className={styles.exportButtonIcon} />
-    </button>
+    <>
+      <button
+        type="button"
+        onClick={exportToPDF}
+        disabled={exporting}
+        aria-label="Exportar PDF"
+        title="Exportar PDF"
+        className={styles.exportButton}
+      >
+        <Icon src={exportPdfIcon} className={styles.exportButtonIcon} />
+      </button>
+      <Modal
+        open={error !== null}
+        onClose={closeError}
+        title="No se pudo guardar el PDF"
+        className={styles.errorModal}
+      >
+        <p role="alert">{error}</p>
+      </Modal>
+    </>
   );
 }
 
