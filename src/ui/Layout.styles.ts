@@ -44,6 +44,8 @@ export const styles = {
 
   tabList: "flex",
 
+  errorModal: "max-w-md",
+
   exportButton: [
     "ml-auto mb-2 self-center inline-flex size-9 items-center justify-center",
     "rounded-full border border-tab-border bg-tab text-tab-text hover:bg-tab-hover",
