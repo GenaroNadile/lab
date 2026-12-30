@@ -4,6 +4,7 @@ import {
   createEmptyPlate,
   dilutionText,
   isSameWell,
+  subtractValue,
   withWell,
   type LabelsPlate,
   type TagsPlate,
@@ -134,11 +135,10 @@ export const PlateAnalysis = ({
   const blanksValue =
     blanksAverage !== "N/A" && blanksAverage !== null ? blanksAverage : 0;
 
-  const plateMinusBlanks = useMemo(() => {
-    return plate.map((row) =>
-      row.map((value) => (value ? value - blanksValue : value)),
-    );
-  }, [plate, blanksValue]);
+  const plateMinusBlanks = useMemo(
+    () => subtractValue(plate, blanksValue),
+    [plate, blanksValue],
+  );
 
   return (
     <div className={styles.container}>

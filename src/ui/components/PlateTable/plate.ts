@@ -67,13 +67,18 @@ export const withWells = (
     ),
   );
 
-/** plate − reference, well by well: null where either one has no value */
 export const subtractPlate = (plate: Plate, reference: Plate): Plate =>
   plate.map((values, r) =>
     values.map((value, c) => {
       const other = reference[r][c];
       if (value === null || other === null) return null;
-      // toFixed + parseFloat removes float noise like 0.30000000000000004
       return parseFloat((value - other).toFixed(6));
     }),
+  );
+
+export const subtractValue = (plate: Plate, amount: number): Plate =>
+  plate.map((values) =>
+    values.map((value) =>
+      value === null ? null : parseFloat((value - amount).toFixed(6)),
+    ),
   );
