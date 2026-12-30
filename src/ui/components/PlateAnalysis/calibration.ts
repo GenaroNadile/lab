@@ -1,5 +1,6 @@
 import { fitFourPL, fourPL, inverseFourPL, type Reading } from "./fourPL";
 import { formatNumber } from "./constants";
+import { roundingError } from "./range";
 
 /** How the calibration curve is fitted to the standards:
  *  linear: straight line, absorbance vs concentration
@@ -125,6 +126,9 @@ const inverseQuadratic = (
 const validConcentration = (x: number) =>
   Number.isFinite(x) && x >= 0 ? x : null;
 
+const withoutNegativeNoise = (x: number, max: number) =>
+  x < 0 && x >= -roundingError(max) ? 0 : x;
+
 /** Readings a model can use: log-log needs concentration and absorbance > 0 */
 export const usableReadings = (model: FitModel, readings: Reading[]) =>
   model === "loglog"
@@ -148,10 +152,12 @@ export const fitCalibration = (
     );
     if (!line || line.m === 0) return null;
     const { m, b, r2 } = line;
+    const max = Math.max(...concentrations);
     return {
       model,
       predict: (x) => m * x + b,
-      inverse: (y) => validConcentration((y - b) / m),
+      inverse: (y) =>
+        validConcentration(withoutNegativeNoise((y - b) / m, max)),
       r2,
       formula: "y = m·x + b",
       params: [
@@ -180,7 +186,9 @@ export const fitCalibration = (
       predict: (x) => a * x ** 2 + b * x + c,
       inverse: (y) => {
         const x = inverseQuadratic(curve, direction, y);
-        return x === null ? null : validConcentration(x);
+        return x === null
+          ? null
+          : validConcentration(withoutNegativeNoise(x, max));
       },
       r2,
       formula: "y = a·x² + b·x + c",

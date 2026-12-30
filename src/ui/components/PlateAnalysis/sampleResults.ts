@@ -1,5 +1,6 @@
 import { COLUMNS, ROWS, type LabelsPlate } from "../PlateTable/plate";
 import type { CalibrationFit } from "./calibration";
+import { isInRange } from "./range";
 import { mean, sampleSd } from "./stats";
 import type { Plate, Well } from "./types";
 
@@ -51,9 +52,8 @@ export const wellResult = (
   if (concentration === null) return { status: "invalid" };
   // The curve only knows what is in the well: the range is checked before
   // correcting for the dilution
-  const isInRange = concentration >= range.min && concentration <= range.max;
   return {
-    status: isInRange ? "ok" : "extrapolated",
+    status: isInRange(concentration, range) ? "ok" : "extrapolated",
     concentration: concentration * factor,
   };
 };
