@@ -1,6 +1,3 @@
-/** What to tell the user when the PDF export fails. The error comes from
- *  Electron as text, with the system's code inside:
- *  "Error invoking remote method 'save-pdf': Error: EBUSY: resource busy…" */
 export const pdfErrorMessage = (error: unknown): string => {
   const text = error instanceof Error ? error.message : String(error);
   // Windows locks a file while it is open in another program

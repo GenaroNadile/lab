@@ -44,7 +44,6 @@ export const styles = {
 
   tabList: "flex",
 
-  /** The export's error: narrow, as it is only text */
   errorModal: "max-w-md",
 
   exportButton: [

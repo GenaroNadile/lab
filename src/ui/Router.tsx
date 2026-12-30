@@ -54,7 +54,6 @@ function ExperimentTab({
 
 function ExportPDFButton() {
   const [exporting, setExporting] = useState(false);
-  /** Why the last export failed; null when there is nothing to tell */
   const [error, setError] = useState<string | null>(null);
   const closeError = useCallback(() => setError(null), []);
   const isCalculations = useMatch("/:experiment/calculations") !== null;
