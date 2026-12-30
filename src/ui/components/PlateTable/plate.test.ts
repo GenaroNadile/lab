@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 import {
   columnWells,
   createEmptyPlate,
+  dilutionText,
   positiveNumber,
+  rowWells,
   subtractPlate,
   subtractValue,
   withWell,
@@ -68,5 +70,28 @@ describe("positiveNumber", () => {
     for (const input of ["0", "0.0", "-5", "", " ", "abc", "Infinity"]) {
       expect(positiveNumber(input)).toBeNull();
     }
+  });
+});
+
+describe("columnWells / rowWells", () => {
+  it("gives a column's wells, from A to H", () => {
+    const wells = columnWells(2);
+    expect(wells).toHaveLength(8);
+    expect(wells[0]).toEqual({ row: 0, col: 2 });
+    expect(wells[7]).toEqual({ row: 7, col: 2 });
+  });
+
+  it("gives a row's wells, from 1 to 12", () => {
+    const wells = rowWells(3);
+    expect(wells).toHaveLength(12);
+    expect(wells[0]).toEqual({ row: 3, col: 0 });
+    expect(wells[11]).toEqual({ row: 3, col: 11 });
+  });
+});
+
+describe("dilutionText", () => {
+  it("writes the factor as a dilution", () => {
+    expect(dilutionText(10)).toBe("1:10");
+    expect(dilutionText(2.5)).toBe("1:2.5");
   });
 });

@@ -33,12 +33,12 @@ Analyzes a 96-well ELISA plate (rows A–H, columns 1–12): it reads the plate 
 
 ##### 2. Calculations
 
-- **Plate**: every well can be edited. Right-click a well to mark it as a **blank** or a **standard**. Right-click a column header to mark the whole column (A to H) as standards.
+- **Plate**: every well can be edited. Right-click a well to mark it as a **blank** or a **standard**. An empty well can't be a blank, and a blank that is emptied stops being one. Right-click a column header to mark the whole column (A to H) as standards.
 - **Plate menu**: the button in the plate's top-left corner has two options:
   - **Etiquetar** (label): create a label, select it and click its wells. Wells with the same label and dilution are **replicates**.
   - **Establecer diluciones** (set dilutions): a table with an input per well, for each sample's dilution (10 for 1:10, always above 0). Type a factor and click a row or column to apply it to all of its samples. Standards are locked: their concentration is set in the calibration curve. Blanks have a fixed concentration of 0.
 - **Blanks**: shows the average, maximum and minimum of the blank wells. The blanks average is subtracted from every value.
-- **Calibration curve**: enter the known concentration of each standard. The curve can be fitted with one of three models:
+- **Calibration curve**: enter the known concentration of each standard (0 or above). The curve can be fitted with one of three models:
   - **Linear**: needs at least 2 concentrations.
   - **Log-log**: needs at least 2 concentrations.
   - **4PL** (four-parameter logistic): needs at least 4 concentrations.

@@ -3,6 +3,7 @@ import { CrosshairChart, type ChartSeries } from "../CrosshairChart";
 import {
   FIT_MODELS,
   fitCalibration,
+  haveSameAbsorbance,
   MIN_CONCENTRATIONS,
   sampleCurve,
   usableReadings,
@@ -209,12 +210,16 @@ export const StandardCurve = ({
                       <input
                         type="number"
                         step="any"
+                        min="0"
                         aria-label={`Concentración de ${name}`}
                         className={styles.wellInput}
                         value={concentration ?? ""}
                         onChange={(e) =>
                           onConcentrationChange(well, e.target.value)
                         }
+                        onBlur={(e) => {
+                          if (e.target.validity.badInput) e.target.value = "";
+                        }}
                       />
                     </td>
                     <td className={styles.summaryCell}>
@@ -361,9 +366,9 @@ export const StandardCurve = ({
                   </tbody>
                 </table>
                 {fit.warning && (
-                  <p role="alert" className={styles.fitWarning}>
+                  <div role="alert" className={styles.fitWarning}>
                     {fit.warning}
-                  </p>
+                  </div>
                 )}
                 <SampleConcentrations
                   plate={plate}
@@ -383,13 +388,21 @@ export const StandardCurve = ({
                 <CurveCalculator fit={fit} range={range} unit={unit} />
               </>
             ) : (
-              plotted.length >= 2 && (
+              plotted.length >= 2 &&
+              (distinctConcentrations >= MIN_CONCENTRATIONS[model] &&
+              haveSameAbsorbance(usable) ? (
+                <div role="alert" className={styles.fitWarning}>
+                  Todos los estándares tienen la misma absorbancia: no se puede
+                  ajustar una curva ni calcular concentraciones. Revisá los
+                  valores y los pocillos marcados como estándar.
+                </div>
+              ) : (
                 <h3 className={styles.curveHint}>
                   {distinctConcentrations < MIN_CONCENTRATIONS[model]
                     ? `Este ajuste necesita al menos ${MIN_CONCENTRATIONS[model]} concentraciones distintas`
                     : "No se pudo ajustar la curva a estos estándares"}
                 </h3>
-              )
+              ))
             )}
           </div>
         </>

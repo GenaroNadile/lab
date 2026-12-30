@@ -39,6 +39,7 @@ type Props = {
   isPbs?: (well: Well) => boolean;
   /** A well's input changed: raw text, "" when cleared */
   onWellChange: (well: Well, input: string) => void;
+  onWellBlur?: () => void;
   /** A well was right-clicked at (x, y), in viewport coordinates */
   onWellContextMenu?: (well: Well, x: number, y: number) => void;
   /** A column header was right-clicked at (x, y): col is an index into COLUMNS */
@@ -71,6 +72,7 @@ export const PlateTable = ({
   isControl,
   isPbs,
   onWellChange,
+  onWellBlur,
   onWellContextMenu,
   onColumnContextMenu,
   onRowContextMenu,
@@ -316,6 +318,7 @@ export const PlateTable = ({
                         if (e.target.validity.badInput) e.target.value = "";
                         setEditing(null);
                         setDraft(null);
+                        onWellBlur?.();
                       }}
                       onChange={(e) => {
                         const { value, validity } = e.target;

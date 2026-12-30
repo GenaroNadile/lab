@@ -4,6 +4,7 @@ export const styles = {
 
   menuItem: [
     "block w-full px-3 py-1.5 text-left text-sm text-heading",
-    "outline-none hover:bg-tab focus:bg-tab",
+    "outline-none enabled:hover:bg-tab focus:bg-tab",
+    "disabled:cursor-not-allowed disabled:opacity-50",
   ].join(" "),
 };

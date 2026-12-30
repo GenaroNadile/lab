@@ -13,6 +13,11 @@ import {
   type Well,
 } from "../../../components/PlateTable/plate";
 import { styles } from "./Calculations.styles";
+import {
+  filledBlanks,
+  hasValue,
+  markBlank,
+} from "../../../components/PlateAnalysis/blanks";
 import { ValuesSummary } from "../../../components/PlateAnalysis/ValuesSummary";
 import { emptyPlate } from "../../../components/PlateFiles/parsing/cells";
 import { PlatePreview } from "../../../components/PlateFiles/PlatePreview";
@@ -72,9 +77,11 @@ const MTTCalculations = () => {
   const isControl = (well: Well) => controls.some((c) => isSameWell(c, well));
 
   const addBlank = (well: Well) => {
+    if (!hasValue(plate, well)) return;
     setControls((prev) => removeWell(prev, [well]));
-    setBlanks((prev) => addWell(prev, [well]));
+    setBlanks((prev) => markBlank(prev, well, plate));
   };
+  const dropEmptyBlanks = () => setBlanks((prev) => filledBlanks(prev, plate));
   const removeBlank = (well: Well) =>
     setBlanks((prev) => removeWell(prev, [well]));
 
@@ -94,7 +101,9 @@ const MTTCalculations = () => {
       controls: null,
     };
 
-    const blankValues = blanks.map(({ row, col }) => plate[row][col]);
+    const blankValues = filledBlanks(blanks, plate).map(
+      ({ row, col }) => plate[row][col],
+    );
     console.log(blankValues);
     if (
       blankValues.length > 0 &&
@@ -155,6 +164,7 @@ const MTTCalculations = () => {
         onWellChange={(well, input) =>
           setPlate((prev) => withWell(prev, well, input))
         }
+        onWellBlur={dropEmptyBlanks}
         onWellContextMenu={(well, x, y) =>
           ![0, 11].includes(well.col) &&
           ![0, 7].includes(well.row) &&
@@ -179,6 +189,7 @@ const MTTCalculations = () => {
         <PlateMenu
           menu={menu}
           isBlank={isBlank}
+          canBeBlank={(well) => hasValue(plate, well)}
           onAddBlank={addBlank}
           onRemoveBlank={removeBlank}
           controls={{

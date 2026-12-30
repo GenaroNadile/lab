@@ -1,7 +1,11 @@
 import { useEffect, useRef } from "react";
 import { styles } from "./PlateMenu.styles";
 
-export type MenuItem = { label: string; onSelect: () => void };
+export type MenuItem = {
+  label: string;
+  onSelect: () => void;
+  disabled?: boolean;
+};
 
 type Props = {
   /** Where to open it: the mouse position of the right-click */
@@ -17,7 +21,7 @@ export const WellMenu = ({ x, y, items, onClose }: Props) => {
 
   useEffect(() => {
     // Focus the first option, so the keyboard works right away
-    ref.current?.querySelector("button")?.focus();
+    ref.current?.querySelector<HTMLElement>("button:enabled")?.focus();
 
     // mousedown (not click) so a right-click on another well closes this menu
     // before that well opens its own
@@ -47,6 +51,7 @@ export const WellMenu = ({ x, y, items, onClose }: Props) => {
           key={item.label}
           type="button"
           role="menuitem"
+          disabled={item.disabled}
           className={styles.menuItem}
           onClick={() => {
             item.onSelect();
