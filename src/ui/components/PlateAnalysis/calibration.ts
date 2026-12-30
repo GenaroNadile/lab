@@ -126,8 +126,6 @@ const inverseQuadratic = (
 const validConcentration = (x: number) =>
   Number.isFinite(x) && x >= 0 ? x : null;
 
-/** 0 when x is below it only by decimal rounding, as can happen reading back
- *  the standard at 0; x otherwise. max: the highest standard */
 const withoutNegativeNoise = (x: number, max: number) =>
   x < 0 && x >= -roundingError(max) ? 0 : x;
 

@@ -6,8 +6,6 @@ import { wellResult } from "./sampleResults";
 
 const A1 = { row: 0, col: 0 };
 
-/** The result of a sample with that absorbance, on the curve fitted to the
- *  standards given as [concentration, absorbance] */
 const resultOf = (
   model: FitModel,
   standards: [number, number][],
@@ -35,7 +33,6 @@ const resultOf = (
   );
 };
 
-/** Standards that sit perfectly on a curve of each model */
 const curve = (f: (x: number) => number, xs: number[]) =>
   xs.map((x): [number, number] => [x, f(x)]);
 const XS = [10, 20, 50, 100, 200];
@@ -78,7 +75,6 @@ describe("a sample equal to the lowest or highest standard", () => {
 
 describe("a sample outside the standards", () => {
   it.each(CURVES)("is still extrapolated when just outside: %s", (model, standards) => {
-    // 0.001 of absorbance, the last digit most readers give
     const [low, high] = [standards[0][1], standards.at(-1)![1]];
     expect(resultOf(model, standards, low - 0.001).status).toBe("extrapolated");
     expect(resultOf(model, standards, high + 0.001).status).toBe("extrapolated");
