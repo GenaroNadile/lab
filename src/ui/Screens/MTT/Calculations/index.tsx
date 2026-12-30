@@ -81,7 +81,6 @@ const MTTCalculations = () => {
     setControls((prev) => removeWell(prev, [well]));
     setBlanks((prev) => markBlank(prev, well, plate));
   };
-  /** Unmarks the blanks left without a value */
   const dropEmptyBlanks = () => setBlanks((prev) => filledBlanks(prev, plate));
   const removeBlank = (well: Well) =>
     setBlanks((prev) => removeWell(prev, [well]));
@@ -102,7 +101,6 @@ const MTTCalculations = () => {
       controls: null,
     };
 
-    // A blank being retyped may be empty for a moment: it is left out
     const blankValues = filledBlanks(blanks, plate).map(
       ({ row, col }) => plate[row][col],
     );

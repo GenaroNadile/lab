@@ -48,7 +48,6 @@ export const PlateAnalysis = ({
 
   const isBlank = (well: Well) => blanks.some((b) => isSameWell(b, well));
 
-  // While a blank is being retyped it may be empty for a moment: it is left out
   const blanksAverage = useMemo<number | "N/A">(() => {
     const values = blanks.flatMap(({ row, col }) => plate[row][col] ?? []);
 
@@ -75,7 +74,6 @@ export const PlateAnalysis = ({
     setBlanks((prev) => markBlank(prev, well, plate));
   };
 
-  /** Unmarks the blanks left without a value */
   const dropEmptyBlanks = () => setBlanks((prev) => filledBlanks(prev, plate));
 
   /** Marks wells as standards, in the order given. Wells already marked keep

@@ -1,8 +1,6 @@
 import { isSameWell } from "../PlateTable/plate";
 import type { Standard, Well } from "./types";
 
-/** The standards with one's concentration changed to what was typed ("" clears
- *  it). A concentration can't be negative: the standard keeps the one it had */
 export const withConcentration = (
   standards: Standard[],
   well: Well,

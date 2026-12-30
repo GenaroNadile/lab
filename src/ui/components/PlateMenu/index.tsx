@@ -24,7 +24,6 @@ type Marks = {
 type Props = {
   menu: OpenMenu;
   isBlank: (well: Well) => boolean;
-  /** Whether a well can be marked as a blank: an empty one can't */
   canBeBlank: (well: Well) => boolean;
   onAddBlank: (well: Well) => void;
   onRemoveBlank: (well: Well) => void;

@@ -3,7 +3,6 @@ import { ASSAYS, findAssay } from "./assays";
 
 describe("assays", () => {
   const MASS = ["µg/mL", "mg/mL"];
-  // As in the README's table: suggested fit and units, the default one first
   const expected: [string, string, string[]][] = [
     ["bradford", "linear", MASS],
     ["bca", "quadratic", MASS],

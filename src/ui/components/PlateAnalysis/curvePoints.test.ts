@@ -6,7 +6,6 @@ const A1 = { row: 0, col: 0 };
 const B1 = { row: 1, col: 0 };
 const C1 = { row: 2, col: 0 };
 
-/** A1 = 0.1, B1 = 0.5; the rest is empty */
 const plate = withWell(withWell(createEmptyPlate(), A1, "0.1"), B1, "0.5");
 
 describe("standardReadings", () => {
@@ -20,7 +19,6 @@ describe("standardReadings", () => {
       0.2,
     );
     expect(readings.map((r) => r.concentration)).toEqual([5, 10]);
-    // One below the blanks stays negative
     expect(readings[0].value).toBeCloseTo(-0.1, 9);
     expect(readings[1].value).toBeCloseTo(0.3, 9);
   });
@@ -59,7 +57,6 @@ describe("standardCurvePoints", () => {
     ]);
     expect(points).toHaveLength(2);
     expect(points[0]).toMatchObject({ concentration: 5, mean: 3, replicates: 3 });
-    // Sample SD (n − 1): √((4 + 1 + 9) / 2)
     expect(points[0].sd).toBeCloseTo(Math.sqrt(7), 9);
   });
 
@@ -70,7 +67,6 @@ describe("standardCurvePoints", () => {
   });
 
   it("goes from the lowest to the highest concentration", () => {
-    // As text, 1000 and 200 would go before 30
     const points = standardCurvePoints(
       [200, 0, 1000, 30].map((concentration) => ({ concentration, value: 1 })),
     );

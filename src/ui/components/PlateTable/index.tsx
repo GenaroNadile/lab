@@ -39,7 +39,6 @@ type Props = {
   isPbs?: (well: Well) => boolean;
   /** A well's input changed: raw text, "" when cleared */
   onWellChange: (well: Well, input: string) => void;
-  /** A well's input lost the focus: what was typed in it is final */
   onWellBlur?: () => void;
   /** A well was right-clicked at (x, y), in viewport coordinates */
   onWellContextMenu?: (well: Well, x: number, y: number) => void;

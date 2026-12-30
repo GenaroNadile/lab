@@ -152,14 +152,12 @@ describe("fitCalibration: equations", () => {
   });
 });
 
-/** Pairs of [concentration, absorbance], one per well */
 const wells = (pairs: [number, number][]) =>
   pairs.map(([concentration, value]) => ({ concentration, value }));
 
 const paramsOf = (fit: { params: { value: number }[] }) =>
   fit.params.map((p) => p.value);
 
-/** Within 0.01% of the expected value */
 const expectClose = (actual: number, expected: number) =>
   expect(Math.abs(actual / expected - 1)).toBeLessThan(1e-4);
 
@@ -176,11 +174,9 @@ describe("fitCalibration: absorbance to concentration and back", () => {
     ["falling 4PL", "4pl", falling4pl],
   ];
   it.each(curves)("%s", (_, model, f) => {
-    // Log-log can't use the standard at 0
     const standards = model === "loglog" ? BSA.slice(1) : BSA;
     const fit = fitCalibration(model, readingsOf(f, standards))!;
     expect(fit.r2).toBeCloseTo(1, 9);
-    // Concentrations between the standards, not the standards themselves
     for (const x of [150, 400, 900, 1800]) {
       expectClose(fit.inverse(f(x))!, x);
       expectClose(fit.predict(x), f(x));
@@ -189,8 +185,6 @@ describe("fitCalibration: absorbance to concentration and back", () => {
 });
 
 describe("fitCalibration: noisy replicates against SciPy 1.18.1", () => {
-  // Expected values from scipy.optimize.curve_fit (4PL) and
-  // scipy.stats.linregress (linear, and log-log on log10 of both)
   const CONCENTRATIONS = [0, 15.6, 31.2, 62.5, 125, 250, 500, 1000];
   const duplicates = (values: number[]) =>
     values.map((value, i) => ({
@@ -292,7 +286,6 @@ describe("fitCalibration: absorbances without a valid concentration", () => {
   ])("4PL, %s: gives none beyond its plateaus, 0.1 and 2.5", (_, f) => {
     const fit = fitCalibration("4pl", readingsOf(f, BSA))!;
     for (const y of [-0.5, 0.05, 2.55, 5]) expect(fit.inverse(y)).toBeNull();
-    // Just inside them there is one
     for (const y of [0.15, 2.45]) expect(fit.inverse(y)).toBeGreaterThan(0);
   });
 });
@@ -307,7 +300,6 @@ describe("fitCalibration: standards that give no curve", () => {
 
   const tooFew: [FitModel, number[], number[]][] = [
     ["linear", [5, 5], [5, 10]],
-    // The standard at 0 doesn't count
     ["loglog", [0, 5, 5], [0, 5, 10]],
     ["4pl", [0, 250, 1000, 1000], [0, 250, 1000, 2000]],
   ];
@@ -342,7 +334,6 @@ describe("usableReadings", () => {
 
   it("leaves out of log-log the standards without a logarithm", () => {
     expect(usableReadings("loglog", readings)).toEqual(readings.slice(3));
-    // And the curve is fitted to the others: y = 0.1·x
     const fit = fitCalibration("loglog", readings)!;
     expect(fit.inverse(0.45)).toBeCloseTo(4.5, 9);
   });

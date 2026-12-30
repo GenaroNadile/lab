@@ -5,7 +5,6 @@ import { filledBlanks, hasValue, markBlank } from "./blanks";
 const A1 = { row: 0, col: 0 };
 const B1 = { row: 1, col: 0 };
 
-/** A1 = 0.1 and B1 = 0.2; the rest is empty */
 const plate = withWell(withWell(createEmptyPlate(), A1, "0.1"), B1, "0.2");
 
 describe("marking a blank", () => {

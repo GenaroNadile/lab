@@ -131,7 +131,6 @@ export const usableReadings = (model: FitModel, readings: Reading[]) =>
     ? readings.filter((r) => r.concentration > 0 && r.value > 0)
     : readings;
 
-/** Whether every standard reads the same, whatever its concentration */
 export const haveSameAbsorbance = (readings: Reading[]) =>
   readings.every((r) => r.value === readings[0].value);
 
@@ -145,7 +144,6 @@ export const fitCalibration = (
   const readings = usableReadings(model, allReadings);
   const concentrations = new Set(readings.map((r) => r.concentration));
   if (concentrations.size < MIN_CONCENTRATIONS[model]) return null;
-  // The same absorbance at every concentration: no curve can tell them apart
   if (haveSameAbsorbance(readings)) return null;
 
   if (model === "linear") {
